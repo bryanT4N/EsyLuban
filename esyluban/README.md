@@ -12,14 +12,14 @@
 去 Releases 页面下载，解压后读里面的 `README.md`——那份文档专门讲从下载到接入
 游戏项目的完整过程。
 
-两个版本功能完全一致，按机器上有没有 .NET 8 选：
+两个版本功能完全一致，按机器上有没有 .NET 10 选：
 
 | 包 | 体积 | 前置条件 | 每项目占用 |
 |---|---|---|---|
-| `EsyLuban-<版本>-win-x64-standalone.zip` | 约 34 MB | 无，解压即用 | 约 76 MB |
-| `EsyLuban-<版本>-win-x64.zip` | 约 2 MB | 需要 .NET 8 运行时 | 约 6 MB |
+| `EsyLuban-<版本>-win-x64-standalone.zip` | 约 37 MB | 无，解压即用 | 约 84 MB |
+| `EsyLuban-<版本>-win-x64.zip` | 约 2 MB | 需要 .NET 10 运行时 | 约 6 MB |
 
-> 版本号形如 `0.4.0+luban5.1.0` —— 前半是 EsyLuban 自己的版本，`+luban` 之后是
+> 版本号形如 `0.5.0+luban5.2.0` —— 前半是 EsyLuban 自己的版本，`+luban` 之后是
 > 它基于的上游 Luban 代码基线。同一个上游基线下可以有多个 EsyLuban 版本。
 
 
@@ -61,7 +61,7 @@
 git diff --name-status upstream/main -- src
 ```
 
-目前修改了四个上游文件，其余全是新增：
+目前修改了五个上游文件，其余全是新增：
 
 | 被修改的上游文件 | 改动内容与不得不改的理由 |
 |---|---|
@@ -69,6 +69,7 @@ git diff --name-status upstream/main -- src
 | `Luban/Program.cs` | 新增 `--listTables`（右键局部导表要先知道选中范围内有哪些表）、「表 target 前缀的 xargs 键」告警，以及按 `esyluban.variants` 在默认版之后每个变体各跑一遍导出。命令行选项和整次运行的流程都无处注册。 |
 | `Luban.Core/CustomBehaviour/CustomBehaviourManager.cs` | 加一个 `HasBehaviour<C>()` 纯查询方法，供上面那条告警判断某名字是不是已注册的 dataTarget/codeTarget。 |
 | `Luban.Core/DataLoader/DataLoaderManager.cs` | 变体要把 `variant_<名字>` 里的差异行交给上游现成的按主键合并。数据加载是一段固定流程，没有扩展点，只改了读完每张表的那一行。 |
+| `Luban.Schema.Builtin/DefaultSchemaCollector.cs` | 修上游 5.2.0 的一处回归：从数据表读结构、`input` 写成 `sheet名@文件` 的表找不到文件。出错的是私有方法里拼路径的那一行，没有扩展点；改为先拆出 sheet 再拼数据目录，与 `DataLoaderManager.cs` 一致。上游修好后撤回。 |
 
 其余功能全部由**新增文件**经 Luban 的特性注册机制自注册实现：
 
@@ -96,8 +97,8 @@ git diff --name-status upstream/main -- src
 ### 环境准备
 
 ```
-esyluban\scripts\build.bat                    -> runtime/      framework-dependent, 需 .NET 8
-esyluban\scripts\build.bat --self-contained   -> runtime-sc/   自带运行时, 约 76 MB
+esyluban\scripts\build.bat                    -> runtime/      framework-dependent, 需 .NET 10
+esyluban\scripts\build.bat --self-contained   -> runtime-sc/   自带运行时, 约 84 MB
 ```
 
 从 `../src` 构建。两个目录都**不进版本控制**（二进制会让仓库历史不可逆地膨胀），

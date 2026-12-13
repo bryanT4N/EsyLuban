@@ -29,9 +29,10 @@
 
 | 报错原文（中文 / English） | 错误码 | 原因与处置 |
 |---|---|---|
-| `invalid type. module:'x' type:'Y'` | 无 | B1 少了 `read_schema_from_file="true"`。结构写在本表 `##var`/`##type` 行里时必须加它 —— 它的默认值是 `false`，意思是「结构在别处（schema XML 或 `__beans__`）」，于是 Luban 去找一个并不存在的定义 |
+| `invalid type. module:'x' type:'Y'` | 无 | B1 少了 `read_schema_from_file="true"`。结构写在本表 `##var`/`##type` 行里时必须加它 —— 它的默认值是 `false`，意思是「结构在别处（schema XML 或 `__beans__`）」，于是 Luban 去找一个并不存在的定义。报错里是 `type:'bigint'` 时另有原因：上游 Luban 5.2.0 删除了这个类型，改写成 `long` |
 | `主键值:'x' 重复`<br>`primary key field:'x' value:'y' is duplicated` | `error.data.duplicate_key` | 同一张表里两条记录的主键相同。这是**中止级**错误，整次导出都不会产出 |
 | `是单值表 mode=one，但数据个数:N != 1`<br>`is a singleton table mode=one, but record count:N != 1` | `error.data.singleton_count` | 标了 `mode="one"` 的表填了不止一行 |
+| `long 值 x 超出 double 安全整数范围`<br>`long value x is outside the safe integer range for double` | `error.data.long_out_of_range` | `long` 字段的值超出了 ±9007199254740991，报错会指出是哪一格。这是上游 Luban 5.2.0 起的限制：超出这个范围的整数在按 double 读数字的环境（如 JavaScript）里会丢精度。确实要存更大的数，字段改用 `string` |
 | `在引用表:x 中不存在`<br>`does not exist in ref table:x` | `error.validator.ref.not_found` | `ref` 指向的记录不存在。检查拼写，以及被引用的表是否在同一次导出的范围内。文字字段填的 key 在文本表里找不到，报的也是这条 |
 | `找不到对应文件`<br>`corresponding file not found` | `error.validator.path.not_found` | `path` 校验器没找到那个资源。路径相对 `pathValidator.rootDir`，检查拼写与大小写 |
 | `不符合正则表达式`<br>`does not match regex` | `error.validator.regex.mismatch` | 字段值不满足 `regex` 约束 |
@@ -146,7 +147,7 @@ mapper 的属性里，见[常见需求怎么配](recipes.md)。
 
 | 现象 | 原因与处置 |
 |---|---|
-| 提示缺少 .NET / 无法启动 | 用的是小包但机器上没有 .NET 8。装运行时，或换 standalone 版（解压即用） |
+| 提示缺少 .NET / 无法启动 | 用的是小包但机器上没有 .NET 10。装运行时，或换 standalone 版（解压即用） |
 | 从源码构建后跑不起来 | 先跑 `esyluban\scripts\build.bat` |
 | `The current directory is invalid` | 路径太深。Windows 大多数路径上限是 260 字符，工程嵌套深一点就会越界 —— 这句报错完全不指向真因。把项目挪到浅一点的位置。`gen.bat` 在路径超过 200 字符时会提前警告 |
 | 报错全是英文 | 报错语言跟随 Windows 界面语言。想看中文就加 `--locale zh`，比如 `gen.bat -t client -d json --locale zh`；右键菜单在 `luban.conf` 的 `contextMenu` 里把 `extraArgs` 设成 `["--locale", "zh"]`。不改也行，上面的速查表中英文原文都有 |

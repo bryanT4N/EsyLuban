@@ -11,7 +11,7 @@
 | 需要 | 说明 |
 |---|---|
 | Windows | 工具链是 `.bat` + Windows PowerShell 5.1。核心库跨平台，工具链不跨 |
-| .NET 8 SDK | 不是运行时，是 SDK（要 `dotnet publish`） |
+| .NET 10 SDK | 不是运行时，是 SDK（要 `dotnet publish`） |
 | git | 有几个守卫要调用它 |
 
 ```bat

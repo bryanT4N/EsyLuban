@@ -102,7 +102,16 @@ MultiKey     = IndexList.Count > 1 &&  Index.Contains(',');    // 含逗号   ->
 后每个字段都多了一个 group，说明文字却没跟着改。
 
 上游在 `879f5c5` 之后把这三行删掉了，本仓库跟进了这处修正。所以这是**语料相对
-`879f5c5` 的唯一一处有意偏离**，记在这里以免下次复核时被当成意外。
+`879f5c5` 的一处有意偏离**，记在这里以免下次复核时被当成意外。
+
+### `DemoExplicitType.x7` 的类型由 `bigint` 改为 `long`
+
+上游 Luban 5.2.0 删除了 `bigint` 类型。`test.xml` 里 `DemoExplicitType` 的 `x7` 原本写的是
+`bigint`，不改会报 `invalid type`，整次导出中止，所以本仓库把它改成了 `long`。这是语料相对
+`879f5c5` 的另一处有意偏离。
+
+`bigint` 与 `long` 生成的代码相同（C# 里都是 `long`），各基线不受影响；也没有表用到
+`DemoExplicitType`。
 
 ## 为什么不跟进上游最新版
 
@@ -130,10 +139,11 @@ MultiKey     = IndexList.Count > 1 &&  Index.Contains(',');    // 含逗号   ->
 git clone https://github.com/focus-creative-games/luban_examples
 git -C luban_examples checkout 879f5c5
 # 逐文件比对 luban_examples/DataTables/Defines/*.xml 与本仓库同名文件，
-# 归一化 `\s*/>` -> ` />` 和缩进后，差异应当只剩三类，别无其它：
+# 归一化 `\s*/>` -> ` />` 和缩进后，差异应当只剩四类，别无其它：
 #   1. <table> 声明行         —— 已搬进各表 B1
 #   2. 上面列出的 7 条未恢复注释
 #   3. DemoGroup x1-x3 的三行错位说明文字 —— 跟进了上游后来的删除
+#   4. DemoExplicitType x7 的 bigint 改为 long —— 上游 5.2.0 删除了 bigint
 ```
 
 `scripts/test/check_xml_comments.ps1` 把其中可离线验证的部分接进了回归：三条恢复

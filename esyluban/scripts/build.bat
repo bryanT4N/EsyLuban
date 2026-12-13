@@ -21,8 +21,8 @@ set REPO_ROOT=%ESY_ROOT%\..
 set PROJ=%REPO_ROOT%\src\Luban\Luban.csproj
 
 rem Two runtime flavours:
-rem   (default)         framework-dependent, ~6 MB, needs .NET 8 on the machine
-rem   --self-contained  bundles the runtime, ~76 MB, runs with nothing installed
+rem   (default)         framework-dependent, ~6 MB, needs .NET 10 on the machine
+rem   --self-contained  bundles the runtime, ~84 MB, runs with nothing installed
 rem They go to separate directories so both can exist side by side and
 rem make_release.bat can package either without rebuilding the other.
 set OUT_DIR=%ESY_ROOT%\runtime

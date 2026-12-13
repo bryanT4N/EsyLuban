@@ -123,8 +123,7 @@
 | `byte` | `uint8` | |
 | `short` | `int16` | |
 | `int` | `int32` | |
-| `long` | `int64` | |
-| `bigint` | | 生成代码里用大整数表示 |
+| `long` | `int64` | 取值范围 ±9007199254740991（2^53−1），超出时导出中止，报 `error.data.long_out_of_range`。超出这个范围的整数在按 double 读数字的环境（如 JavaScript）里会丢精度 |
 | `float` | `float32` | |
 | `double` | `float64` | |
 | `string` | | 空单元格 = 空字符串 |

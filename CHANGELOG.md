@@ -2,12 +2,33 @@
 
 EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)：「升级须知」写换版本时要你动手的事，有才写；其余按新增、变更、修复分组。
 
-升级方式：替换项目里的整个 `Tools/Luban/`，`luban.conf` 和表格不动。版本号形如 `0.3.0+luban5.1.0`，加号后面是本 fork 基于的上游 Luban 版本。
+升级方式：替换项目里的整个 `Tools/Luban/`，`luban.conf` 和表格不动。版本号形如 `0.5.0+luban5.2.0`，加号后面是本 fork 基于的上游 Luban 版本。
 
 ## [未发布]
 
+跟进上游 Luban 5.2.0，此前基于 5.1.0。示例工程的数据输出和 C# 生成代码不变。
+
+### 升级须知
+
+- 小包改为需要 .NET 10 运行时，以前是 .NET 8。机器上没有的先装运行时，或者改用 standalone 包；standalone 包不受影响。
+- 上游删除了 `bigint` 类型。用到它的字段改写成 `long`，否则报 `invalid type`，整次导出中止。
+- `long` 字段的值不能超过 ±9007199254740991（2^53−1），超出时整次导出中止，报 `error.data.long_out_of_range`，并指出是哪一格。
+- 表的 `input` 只认 sheet 名在前的写法 `sheet名@目录/文件`。上游以前也接受 sheet 名夹在路径中间的 `目录/sheet名@文件`，5.2.0 起不再拆分，会报找不到文件。EsyLuban 的文档和 B1 的缺省值一直用前一种。
+
+### 变更
+
+- 基于 Luban 5.2.0。
+- 上游 5.2.0 里，从数据表读结构、`input` 又写成 `sheet名@文件` 的表会报找不到文件，B1 写了 `read_schema_from_file="true"`、没写 `input` 的表都属于这种。EsyLuban 修正了这一处，这类表照常导出。
+- Java、TypeScript 生成代码里表的集合改为只读，Rust 生成代码按完整命名空间组织模块（上游）。
+- 注释里的换行在生成代码里统一换成 `<br/>`，Windows 换行不再残留回车（上游）。
+
+### 修复
+
+- 数据目录的路径里带 `@` 时（比如 Jenkins 的 `job@2` 工作区），不再被误当成 sheet 分隔符（上游）。
+
 ### 文档
 
+- 表格式参考和写一张表补上 `long` 的取值范围，类型表删去 `bigint`；排错页收录 `long` 超出范围的报错，`invalid type` 一条补上 `bigint` 的情况。
 - 用多态时，分隔符 `=,` 写在 Excel 的 `__beans__` 里要先打单引号（`'=,`）：以 `=` 开头的内容 Excel 会当成公式拒绝，格子留空，导出报错（`docs/filling-structures.md`）。
 
 ## [0.4.2+luban5.1.0] - 2026-09-29

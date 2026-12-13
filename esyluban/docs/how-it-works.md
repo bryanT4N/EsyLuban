@@ -85,7 +85,7 @@ luban.conf + 命令行参数
 
 ## 不得不改动的上游文件
 
-有四处绕不开扩展点，改动面登记在 [`upstream_boundary.txt`](../upstream_boundary.txt)，
+有五处绕不开扩展点，改动面登记在 [`upstream_boundary.txt`](../upstream_boundary.txt)，
 并由回归逐条比对：
 
 | 文件 | 为什么绕不开 |
@@ -94,6 +94,7 @@ luban.conf + 命令行参数
 | `Luban/Program.cs` | 命令行选项和整次运行的流程都没有注册机制。`--listTables`、「无效 xargs 键」告警，以及按 `esyluban.variants` 在默认版之后每个变体各跑一遍导出，都加在这 |
 | `CustomBehaviourManager.cs` | 加了一个 `HasBehaviour<C>()` 纯查询方法，供上面那条告警判断某个名字是不是已注册的 dataTarget/codeTarget |
 | `DataLoader/DataLoaderManager.cs` | 数据加载是一段固定流程，没有扩展点。变体要把 `variant_` 文件夹里的差异行交给上游现成的按主键合并，只能在读完每张表的那一行改（见下面「变体」一节） |
+| `DefaultSchemaCollector.cs` | 修上游 5.2.0 的一处回归：从数据表读结构、`input` 写成 `sheet名@文件` 的表找不到文件。出错的是私有方法里拼路径的那一行，没有扩展点。改为先拆出 sheet 再拼数据目录，与 `DataLoaderManager.cs` 一致；上游修好后撤回 |
 
 其中 `SheetLoadUtil.cs` 是风险最高的一处：它给一段既有的行游标逻辑整体引入了一
 维偏移量，改动点散布在整个文件且必须彼此一致。这条链路现在有四套基线覆盖。

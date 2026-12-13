@@ -7,8 +7,8 @@ rem
 rem Usage: make_release.bat [version] [--self-contained]
 rem        version defaults to the <Version> in src/Luban/Luban.csproj
 rem
-rem   (default)         packages esyluban/runtime      -> ~2 MB zip, needs .NET 8
-rem   --self-contained  packages esyluban/runtime-sc   -> ~30 MB zip, no install
+rem   (default)         packages esyluban/runtime      -> ~2 MB zip, needs .NET 10
+rem   --self-contained  packages esyluban/runtime-sc   -> ~37 MB zip, no install
 rem
 rem Build the matching runtime first:
 rem   scripts\build.bat                    (framework-dependent)

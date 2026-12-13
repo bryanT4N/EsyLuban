@@ -16,15 +16,15 @@
 
 | 包 | 下载体积 | 前置条件 | 每个项目占用 |
 |---|---|---|---|
-| `EsyLuban-<版本>-win-x64-standalone.zip` | 约 34 MB | 无，解压即用 | 约 76 MB |
-| `EsyLuban-<版本>-win-x64.zip` | 约 2 MB | 机器上要有 .NET 8 运行时 | 约 6 MB |
+| `EsyLuban-<版本>-win-x64-standalone.zip` | 约 37 MB | 无，解压即用 | 约 84 MB |
+| `EsyLuban-<版本>-win-x64.zip` | 约 2 MB | 机器上要有 .NET 10 运行时 | 约 6 MB |
 
-> 版本号形如 `0.4.0+luban5.1.0` —— 前半是 EsyLuban 自己的版本，`+luban` 之后是
+> 版本号形如 `0.5.0+luban5.2.0` —— 前半是 EsyLuban 自己的版本，`+luban` 之后是
 > 它基于的上游 Luban 代码基线。同一个上游基线下可以有多个 EsyLuban 版本。
 
 
 因为约定是「每个项目自带一套 `Tools/Luban/`」，取舍就是**一次性安装成本 vs 每个项目的磁盘占用**。
-团队机器统一装了 .NET 8 就用小包，否则 standalone 省事。
+团队机器统一装了 .NET 10 就用小包，否则 standalone 省事。
 
 用小包的话先确认运行时在位：
 
@@ -32,8 +32,8 @@
 dotnet --list-runtimes
 ```
 
-输出里要出现 `Microsoft.NETCore.App 8.x.x`。没有就装
-[.NET 8 Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)（选 **Runtime**，不需要 SDK），
+输出里要出现 `Microsoft.NETCore.App 10.x.x`。没有就装
+[.NET 10 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)（选 **Runtime**，不需要 SDK），
 或者改用 standalone 包。
 
 维护这个 fork 的人才需要从源码构建：`esyluban\scripts\build.bat`（要 .NET SDK）。
@@ -62,7 +62,7 @@ en\                  英文版，同样这四个文件
 它们来自包里自带的示例表。示例演示的是一个中英双语的项目，怎么组织见[多语言](localization.md)。
 **看到它们就说明工具链完整可用**，剩下的步骤只是把路径改成你项目的。
 
-这一步跑不出来几乎只有一个原因：用了小包但机器上没有 .NET 8。`gen.bat` 会直接报出缺什么。
+这一步跑不出来几乎只有一个原因：用了小包但机器上没有 .NET 10。`gen.bat` 会直接报出缺什么。
 
 `-t` 是 target 名（取自 `luban.conf` 里 `targets` 的 `name`），`-d` 是数据格式。
 不带参数运行 `gen.bat` 会打印用法。日常导表用[右键菜单](context-menu.md)，不用敲命令行。

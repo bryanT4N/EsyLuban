@@ -28,11 +28,11 @@ Tools\Luban\gen.bat -t client -d json
 
 | 现象 | 处置 |
 |---|---|
-| 提示缺少 .NET | 你下的是小包（约 2 MB）。装 [.NET 8 运行时](https://dotnet.microsoft.com/download/dotnet/8.0)，或换 `standalone` 版（约 34 MB，解压即用） |
+| 提示缺少 .NET | 你下的是小包（约 2 MB）。装 [.NET 10 运行时](https://dotnet.microsoft.com/download/dotnet/10.0)，或换 `standalone` 版（约 37 MB，解压即用） |
 | 其它报错 | 见 [出错了怎么办](docs/troubleshooting.md) |
 
-两个版本功能完全一样。小包每个项目自带一份只占约 6 MB，standalone 约 76 MB —— 
-团队机器统一装了 .NET 8 就用小包，否则用 standalone 省事。
+两个版本功能完全一样。小包每个项目自带一份只占约 6 MB，standalone 约 84 MB —— 
+团队机器统一装了 .NET 10 就用小包，否则用 standalone 省事。
 
 这一步只有接入的人做一次，**策划完全不需要碰**。
 

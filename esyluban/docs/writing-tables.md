@@ -113,7 +113,7 @@ full_name="item.TbItem" & mode="list" & comment="道具表"
 
 | `##type` 写法 | 单元格里填 |
 |---|---|
-| `int` / `long` | 整数：`1001` |
+| `int` / `long` | 整数：`1001`。`long` 的绝对值不能超过 9007199254740991，超出时导出中止 |
 | `float` / `double` | 小数：`1.5` |
 | `bool` | 只接受 `true` / `false` / `0` / `1`。`Yes`、`是`、`√` 都会报错 |
 | `string` | 任意文字。空单元格 = 空字符串，不是报错 |

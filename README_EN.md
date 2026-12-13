@@ -6,7 +6,7 @@
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 [![platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg?style=flat-square)](#platform)
-[![based on](https://img.shields.io/badge/based%20on-Luban%205.1.0-informational.svg?style=flat-square)](https://github.com/focus-creative-games/luban)
+[![based on](https://img.shields.io/badge/based%20on-Luban%205.2.0-informational.svg?style=flat-square)](https://github.com/focus-creative-games/luban)
 
 [中文](README.md)
 
@@ -38,7 +38,7 @@ Tools\Luban\gen.bat -t client -d json
 json files appearing under `Generated\Data\` means the toolchain works on your machine.
 
 Two packages, same features: `standalone` runs as-is; the small one needs
-[.NET 8](https://dotnet.microsoft.com/download/dotnet/8.0).
+[.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ## What a table looks like
 
