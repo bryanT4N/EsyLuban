@@ -15,7 +15,7 @@ Tools\Luban\contextmenu\install_luban_context_menu.bat
 右键菜单里出现两项：
 
 - **Luban Export (Data)**：导出所选范围里的表的数据。
-- **Luban Export (Code)**：为这些表生成代码。
+- **Luban Export (Code)**：为 `code.targets` 里每个 target 的所有表生成代码。右键哪张表、哪个文件夹，结果都一样，`Tables.cs` 总是列出所有的表。内容没有变化的文件不重写。
 
 在 Windows 11 上，这两项在「显示更多选项」里。
 

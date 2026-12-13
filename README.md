@@ -22,7 +22,7 @@ EsyLuban 是一个基于 [Luban](https://github.com/focus-creative-games/luban) 
 
 1. 策划在项目的 `DataTables` 文件夹里写 Excel 表，写法见[表的写法](#表的写法)。
 2. 策划改完一张表，右键这张表，选 **Luban Export (Data)**。这张表的数据写进游戏工程里程序员设好的文件夹。
-3. 表结构变了时，比如新建表、加列、改类型，策划通知程序员。程序员右键 `DataTables` 文件夹，选 **Luban Export (Code)**，重新生成读表的代码。
+3. 表结构变了时，比如新建表、加列、改类型，策划通知程序员。程序员右键这张表，选 **Luban Export (Code)**，重新生成所有表的读表代码。
 4. 游戏用生成的代码读取导出的数据，C# 的写法见[在游戏里读取](esyluban/docs/loading-in-game.md)。
 
 导出的数据格式与代码语言和上游 Luban 相同，例如 json 与二进制数据，C#、C++、Lua、TypeScript、GDScript 代码。缺省配置导出 json 数据和读取 json 的 C# 代码，适合 Unity 项目，其余组合见[导出格式与输出目录](esyluban/docs/targets-and-output.md)。

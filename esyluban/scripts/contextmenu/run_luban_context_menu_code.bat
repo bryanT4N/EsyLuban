@@ -102,7 +102,7 @@ set CODE_TARGETS=
 set TARGET_NAME=
 set TARGET_NAMES=
 set EXTRA_ARGS=
-set OUTPUT_TABLE_ARGS=
+set SELECTED_TABLES=
 
 for /f "usebackq delims=" %%A in (`powershell -NoProfile -Command ^
   "$conf=Get-Content -Raw '!CONF_FILE!';" ^
@@ -141,6 +141,8 @@ if "%LIST_TARGET%"=="" set LIST_TARGET=client
 
 rem Step 1: ask Luban which tables live under the selected path.
 rem Its stdout is table full names, one per line; logs go to stderr.
+rem The list only confirms that the selection holds tables. Step 2 generates
+rem code for every table regardless -- see the note there.
 rem
 rem Route through a temp file rather than `for /f`: for /f discards the exit
 rem code, so a failed listing was indistinguishable from an empty one. That is
@@ -159,10 +161,10 @@ if not "!LIST_ERR!"=="0" (
   exit /b 6
 )
 for /f "usebackq delims=" %%A in ("!LIST_TMP!") do (
-  set OUTPUT_TABLE_ARGS=!OUTPUT_TABLE_ARGS! -o %%A
+  set SELECTED_TABLES=!SELECTED_TABLES! %%A
 )
 del /q "!LIST_TMP!" 2>nul
-if "!OUTPUT_TABLE_ARGS!"=="" (
+if "!SELECTED_TABLES!"=="" (
   echo No exportable tables found under: !SCAN_PATH!
   echo   ^(the listing succeeded - this folder genuinely has no exportable table^)
   if not defined LUBAN_NO_PAUSE pause
@@ -173,21 +175,29 @@ rem Track failures explicitly -- see the note in the data script: without a
 rem counter the exit code is just whatever the LAST combination left behind.
 set GEN_FAILED=0
 
+echo Generating code for every table, so Tables.cs stays complete.
+echo Only files whose content changed are rewritten.
+echo.
+
 pushd "%LUBAN_DIR%"
 for %%t in (%TARGET_NAMES%) do (
   for %%c in (!CODE_TARGETS!) do (
-    rem Step 2: full schema load (so cross-table refs resolve), but -o limits
-    rem which tables actually get exported.
+    rem Step 2: generate code for EVERY table of the target, whatever was
+    rem selected. No -o here, unlike the data script. Data is one file per
+    rem table, so exporting only the selection is safe; code is not: Tables.cs
+    rem lists every table, and so do the one-file schemas of TypeScript, Lua,
+    rem Python and C++. Passing the selection as -o shrank them to the selected
+    rem tables, which broke all game code that touches any other table.
+    rem Generating everything costs little: only files whose content changed
+    rem are rewritten, so the code of untouched tables keeps its timestamp.
     rem
-    rem cleanUpOutputDir=0 is mandatory here -- see the note in the data script.
-    rem Without it, generating code for one table deletes the generated code of
-    rem every other table in outputCodeDir.
-    "!LUBAN_EXE!" --conf "!CONF_FILE!" -t %%t -c %%c -x cleanUpOutputDir=0 -x outputSaver.%%c.cleanUpOutputDir=0 !OUTPUT_TABLE_ARGS! !EXTRA_ARGS!
+    rem cleanUpOutputDir=0 keeps the right-click from ever deleting files, the
+    rem same promise the data script makes. Removing the code of a deleted
+    rem table is left to a full gen.bat export.
+    "!LUBAN_EXE!" --conf "!CONF_FILE!" -t %%t -c %%c -x cleanUpOutputDir=0 -x outputSaver.%%c.cleanUpOutputDir=0 !EXTRA_ARGS!
     if errorlevel 1 (
       echo Code generation failed for target %%t code target %%c
-      echo   If the log says a referenced table "was not exported", this
-      echo   target's groups exclude the tables you selected. List only the
-      echo   targets that actually contain them in contextMenu.code.targets.
+      echo   The reason is printed above. gen.bat -t %%t -c %%c fails the same way.
       set /a GEN_FAILED+=1
     )
   )

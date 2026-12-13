@@ -172,7 +172,7 @@ rem assertions in the file -- a few failure-only paths (an export returning
 rem non-zero, the negatives corpus missing) contribute nothing when everything
 rem passes, which is the state this number is pinned to. Add or remove a check
 rem and this number must move with it; the run reports INCONCLUSIVE until it does.
-set EXPECTED_CHECKS=22
+set EXPECTED_CHECKS=23
 set DEADX_LOG=%EXAMPLE_ROOT%\TestOutputs\dead_xargs.log
 set DEADX_OUT=%EXAMPLE_ROOT%\TestOutputs\dead_xargs_out
 
@@ -405,6 +405,16 @@ if !RC_FAILED! gtr 0 (
   echo [OK]   right-click chain: 4 folders + standalone entry, !RC_TOTAL! file^(s^) total
   set /a CHECKS+=1
 )
+
+rem The code menu must generate code for EVERY table, whatever was selected.
+rem It used to pass the selection on as -o, the way the data menu does. That is
+rem right for data, one file per table, but Tables.cs lists every table. A
+rem right-click on one table left Tables.cs holding that table alone, and all
+rem game code touching any other table stopped compiling. Right-clicking one
+rem folder must produce exactly what a full code export of the same target
+rem produces, and running it again must rewrite nothing.
+echo [EXAMPLE] right-click code -- menu_entry_code.bat
+call :CodeMenu item
 
 rem --listTables must answer "which tables are in this selection" and nothing
 rem more. It used to resolve table variants on a partial view -- B1 tables from
@@ -741,6 +751,43 @@ if "!RC_N!"=="0" (
   exit /b 0
 )
 endlocal & set /a RC_TOTAL+=%RC_N%
+exit /b 0
+
+:CodeMenu
+rem %1 = folder under DataTables. Right-click code on it, compare the result with
+rem the full client code export, then run it again and require no rewrites.
+setlocal EnableDelayedExpansion
+set "CM_OUT=!EXAMPLE_ROOT!\TestOutputs\code"
+set "CM_LOG=!EXAMPLE_ROOT!\TestOutputs\codemenu.log"
+if exist "!CM_OUT!" rmdir /s /q "!CM_OUT!"
+call "%~dp0..\contextmenu\menu_entry_code.bat" "!EXAMPLE_ROOT!\DataTables\%~1" > "!CM_LOG!" 2>&1
+if errorlevel 1 (
+  echo [FAIL] right-click code: export failed, see !CM_LOG!
+  endlocal & set /a FAILED+=1
+  exit /b 0
+)
+powershell -NoProfile -ExecutionPolicy Bypass -File "!COMPARE_PS1!" ^
+  -BaselineDir "!CODE_DIR_GROUP_C!" -OutputDir "!CM_OUT!" ^
+  -ReportPath "!EXAMPLE_ROOT!\TestOutputs\compare_report_codemenu.json" ^
+  -Label "right-click code on %~1 vs full client code"
+if errorlevel 1 (
+  endlocal & set /a FAILED+=1
+  exit /b 0
+)
+call "%~dp0..\contextmenu\menu_entry_code.bat" "!EXAMPLE_ROOT!\DataTables\%~1" > "!CM_LOG!" 2>&1
+if errorlevel 1 (
+  echo [FAIL] right-click code: the second run failed, see !CM_LOG!
+  endlocal & set /a FAILED+=1
+  exit /b 0
+)
+findstr /l /c:"[new]" /c:"[overwrite]" "!CM_LOG!" >nul
+if not errorlevel 1 (
+  echo [FAIL] right-click code: a second run rewrote files that had not changed
+  endlocal & set /a FAILED+=1
+  exit /b 0
+)
+echo [OK]   right-click code: a second run rewrites nothing
+endlocal & set /a CHECKS+=1
 exit /b 0
 
 :RightClick

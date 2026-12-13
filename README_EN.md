@@ -22,7 +22,7 @@ A programmer first adds EsyLuban to the game project and sets the output folders
 
 1. Designers write Excel tables in the project's `DataTables` folder. [Writing a table](#writing-a-table) shows the format.
 2. When a designer finishes editing a table, they right-click it and choose **Luban Export (Data)**. The table's data goes to the folder that the programmer set in the game project.
-3. When a table's structure changes, such as a new table, a new column, or a new type, the designer tells a programmer. The programmer right-clicks the `DataTables` folder and chooses **Luban Export (Code)** to regenerate the code that loads the tables.
+3. When a table's structure changes, such as a new table, a new column, or a new type, the designer tells a programmer. The programmer right-clicks the table and chooses **Luban Export (Code)** to regenerate the loading code for all tables.
 4. The game loads the exported data with the generated code. [Loading in the game](esyluban/docs/loading-in-game.md) shows the C# code.
 
 EsyLuban exports the same data formats and code languages as upstream Luban, for example json and binary data, and C#, C++, Lua, TypeScript, and GDScript code. The default configuration exports json data and C# code that reads it, which suits Unity projects. [Targets and output](esyluban/docs/targets-and-output.md) covers the other combinations.
