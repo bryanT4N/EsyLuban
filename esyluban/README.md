@@ -21,7 +21,7 @@ esyluban/
 │  ├─ test/                 回归测试、守卫、刷新基线
 │  ├─ release/              打包脚本与发布包里的 README
 │  ├─ contextmenu/          右键菜单的安装、卸载、转发与实现脚本
-│  └─ authoring/            生成测试表与示例表的脚本
+│  └─ authoring/            生成测试表、示例表与文档截图的脚本
 ├─ templates/             发布包里的 luban.conf、gen.bat、check.bat 与示例表
 ├─ upstream_boundary.txt  对上游文件的全部修改，回归测试逐条比对
 ├─ VERSION                EsyLuban 的版本号

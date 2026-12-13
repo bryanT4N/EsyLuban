@@ -109,7 +109,7 @@ esyluban\scripts\test\refresh_baselines.bat [coverage | xml | code | l10n | all]
 | 转发脚本 | `menu_entry_*.bat`，装在 `%ProgramData%` 里 |
 | 实现脚本 | `run_luban_context_menu_*.bat`，在项目的 `Tools\Luban\contextmenu\` 里 |
 
-文档里的 Excel 截图用 Excel 把表的区域打印成 PDF 再转成图片，改了例子要重新截图。截图里的表要先能导出。
+`esyluban/docs/images/` 里的 Excel 截图和导出窗口的截图由 `esyluban/scripts/authoring/doc_images/make_doc_images.ps1` 生成，改了例子就重新运行一次，用法写在脚本开头。脚本在一个临时的项目里写出例子表，先导出一遍确认每张表都能导出，再用 Excel 把表的区域打印成 PDF 转成图片，并在控制台窗口里实际运行右键导出、截下窗口。右键菜单的截图 `context-menu.png` 是手工截的。
 
 ## 提交信息
 
