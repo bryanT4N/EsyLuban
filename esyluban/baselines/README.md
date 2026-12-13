@@ -1,57 +1,44 @@
 # EsyLuban 回归基线
 
-五套基线，供 `scripts/test/run_full_tests_example.bat` 逐文件 SHA256 比对。
-每套回答一个不同的问题：
+`scripts/test/run_full_tests_example.bat` 把导出的产物与这里的基线逐个文件比较 SHA256。每套基线回答一个不同的问题：
 
-| 目录 | 内容 | 它证明什么 |
+| 目录 | 内容 | 证明什么 |
 |---|---|---|
-| `core/` | 上游语料的 json 输出 | **没弄坏你的数据**：源自上游 `luban_examples` 未迁移版本。用它证明「改用 A1/B1 自包含定义后，结果与上游逐字节相同」。**不可再生** |
-| `coverage/` | `examples/dev` 全量 json | **没有意外变化**：由当前输出刷新而来，用它发现任何非预期的输出改动 |
+| `core/` | 上游语料的 json 产物 | 数据没有被改坏。来自上游 `luban_examples` 改写之前的版本，证明改用 A1、B1 的写法之后，产物与上游逐字节相同。不能重新生成 |
+| `coverage/` | `examples/dev` 全量导出的 json | 产物没有意外的变化。由当前的产物刷新而来，任何非预期的改动都会被发现 |
 | `xml/` | 同上，xml 格式 | 换一种数据格式，同一份数据仍然稳定 |
-| `code_cs/` | 同上，`cs-simple-json` 生成代码 | 生成代码也进基线 —— 模板改动会改变每个接入方的代码 |
-| `json_l10n/` | 同上，开启 l10n | 文本 key → 实际文案的替换链路。它此前每次都跑，却从不比对 |
+| `code_cs/` | 同上，`cs-simple-json` 生成的代码 | 代码模板的改动会改变每个接入项目的代码，所以生成的代码也比对 |
+| `json_l10n/` | 同上，开启 l10n | 文本 key 换成文字的过程 |
 
-各目录的文件数由回归在比对时报出（如 `core baseline : 53 files match`），
-本文不再重复记录 —— 手写的数字会漂移，而且已经漂过：这份 README 曾长期写着
-「两份基线」「coverage 56 个 json」，实际是五套、60 个。
+每套基线的文件数由回归在比对时报出（比如 `core baseline : 53 files match`），本文不写，以免与实际不符。
 
-## 两类基线，两种对待方式
+## 两类基线的处理方式
 
-**`core/` 是历史证据，不可再生。** 它是上游在未迁移语料上跑出来的输出，一旦
-覆盖就再也拿不回来。所以它没有刷新脚本，这是有意的。
+**`core/` 不能重新生成。** 这是上游在改写之前的语料上导出的产物，覆盖之后无法恢复，所以没有刷新脚本。
 
-`core` 的 `missing` 恒含 3 个 `tbautoimport*.json` —— 那是上游 `__tables__.xlsx`
-自动导入机制的产物，已被 EsyLuban 的自包含定义取代，属预期缺口。比对时对
-`core` 允许 extra（我们的表比上游多），但 missing 与 diff 仍算失败。
+`core/` 的缺失项固定含 3 个 `tbautoimport*.json`。那是上游 `__tables__.xlsx` 自动导入的产物，EsyLuban 用 A1、B1 的写法取代了这种导入，属于预期的缺口。比对 `core/` 时允许多出文件（EsyLuban 的表比上游多），缺失和不同仍然算失败。
 
-**其余四套是当前输出的快照，可以刷新。**
+**其余四套是当前产物的快照，可以刷新：**
 
 ```
 esyluban\scripts\test\refresh_baselines.bat [coverage | xml | code | l10n | all]
 ```
 
-不带参数等同于 `all`。刷新前先跑一次回归，产物才是齐的。它以
-`examples/dev/TestOutputs/` 下对应的导出为源做镜像同步（`robocopy /MIR`，会删除
-源中已不存在的文件），并在 `baseline_log.md` 追加记录。
+不带参数等同于 `all`。刷新之前先运行一次回归，产物才齐全。刷新以 `examples/dev/TestOutputs/` 下对应的产物为源，用 `robocopy /MIR` 镜像同步（会删除源里已经没有的文件），并在 `baseline_log.md` 里追加一行记录。
 
-两道保护：
+刷新脚本有两道保护：
 
-- **拒绝刷新 `core/`** —— 传 `core` 会被明确拒绝并说明理由，不是静默跳过。
-- **拒绝以空目录覆盖** —— `robocopy /MIR` 在源为空时会清空目标**并返回成功**。
-  一次「导出失败但脚本继续跑」就足以毁掉整套基线且毫无痕迹，所以刷新前先数文件。
+- **拒绝刷新 `core/`。** 传 `core` 时明确拒绝并说明理由，不会悄悄跳过。
+- **拒绝用空的文件夹覆盖。** 源为空时，`robocopy /MIR` 会清空目标并返回成功。一次导出失败而脚本继续运行，就足以毁掉整套基线，所以刷新之前先数文件。
 
-**仅在确认输出变化符合预期时才刷新。** 基线一旦刷错，后续回归就永久失去了参照。
-刷完看一眼 `git diff --stat esyluban/baselines` 再提交。
+只在确认产物的变化符合预期时才刷新。基线刷错了，之后的回归就失去了参照。刷新之后看一眼 `git diff --stat esyluban/baselines` 再提交。
 
-## 为什么它们被标记为二进制
+## 基线不做换行规范化
 
 `esyluban/.gitattributes` 把 `baselines/**` 标为 `-text`，关闭 git 的换行规范化。
 
-这不是洁癖。在此之前基线入库存 LF、检出时按本机 `core.autocrlf` 决定给 LF 还是
-CRLF，而 Luban 在 Windows 上生成 CRLF。于是基线能否通过取决于**克隆者的 git
-配置**：`autocrlf=true` 全绿，`false` 则所有基线文件同时报错，且失败信息只打印
-文件名，完全不指向真因。SHA256 基线按定义就是字节资产，必须逐字节可复现。
+Luban 在 Windows 上生成 CRLF。如果基线做换行规范化，入库存 LF，检出时按本机的 `core.autocrlf` 给 LF 或 CRLF，基线能否通过就取决于克隆者的 git 配置：`autocrlf=false` 时所有的基线文件同时报错，失败信息只有文件名，看不出原因。SHA256 基线是字节资产，必须逐字节可复现。
 
-## 回滚
+## 回退
 
-基线在版本控制内，直接 `git checkout -- esyluban/baselines` 即可回退。
+基线在版本控制里，用 `git checkout -- esyluban/baselines` 回退。

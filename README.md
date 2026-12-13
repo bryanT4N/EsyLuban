@@ -28,7 +28,7 @@ EsyLuban 是对策划友好的游戏配置表导出工具，把 Excel 表导出�
 - A1 写 `##export`，这张 sheet 才会导出。
 - B1 的 `full_name` 是表的全名，写成 `模块.表名`，必填。
 - 字段名与类型写在本表的 `##var`、`##type` 两行时，B1 还要写 `read_schema_from_file="true"`。
-- B1 的其余项都有缺省值，写法见[写一张表](esyluban/docs/writing-tables.md)。
+- B1 的其余项都有缺省值，见[表格式参考](esyluban/docs/table-format.md#b1-单元格)。
 
 ## 快速开始
 
@@ -43,7 +43,7 @@ EsyLuban 是对策划友好的游戏配置表导出工具，把 Excel 表导出�
    Tools\Luban\gen.bat -t client -d json
    ```
 
-3. 照[接入你的项目](esyluban/docs/setup.md)把 EsyLuban 接入你的游戏项目，在 `luban.conf` 里写好数据与代码的输出目录。
+3. 照[接入项目](esyluban/docs/setup.md)把 EsyLuban 接入你的游戏项目，在 `luban.conf` 里写好数据与代码的输出目录。
 4. 在每台要右键导表的机器上，以管理员身份运行一次 `Tools\Luban\contextmenu\install_luban_context_menu.bat`。之后右键 xlsx 文件或文件夹，菜单里就有「Luban Export (Data)」与「Luban Export (Code)」两项，见[右键菜单](esyluban/docs/context-menu.md)。
 
 ## 与 Luban 的区别
@@ -61,9 +61,9 @@ EsyLuban 是对策划友好的游戏配置表导出工具，把 Excel 表导出�
 
 ## 文档
 
-- 策划填表：[写一张表](esyluban/docs/writing-tables.md)
-- 程序员接入：[接入你的项目](esyluban/docs/setup.md)
-- 报错的原因与处置：[出错了怎么办](esyluban/docs/troubleshooting.md)
+- 策划填表：[写第一张表](esyluban/docs/writing-tables.md)
+- 程序员接入：[接入项目](esyluban/docs/setup.md)
+- 报错的原因与处置：[报错速查](esyluban/docs/troubleshooting.md)
 - 每个版本的改动：[更新日志](CHANGELOG.md)
 
 全部文档按读者分好了入口，见[文档索引](esyluban/docs/README.md)。

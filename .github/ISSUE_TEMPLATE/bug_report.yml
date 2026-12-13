@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        提之前先翻一下 [出错了怎么办](../../blob/main/esyluban/docs/troubleshooting.md)，
-        常见报错那里都有对应的原因。
+        提交之前先查一下[报错速查](../../blob/main/esyluban/docs/troubleshooting.md)，
+        常见的报错在那里都有原因和处理办法。
 
   - type: dropdown
     id: upstream
@@ -14,7 +14,7 @@ body:
       label: 上游 Luban 是否也这样
       description: |
         EsyLuban 是 Luban 的 fork。同样的表和配置，用上游 Luban 是否复现？
-        这一条能省掉大量来回 —— 如果上游也这样，问题多半不在这里。
+        这一条能省掉很多来回：上游也这样时，问题多半不在 EsyLuban。
       options:
         - 上游也复现（可能是 Luban 本身的问题）
         - 上游正常，只有 EsyLuban 这样

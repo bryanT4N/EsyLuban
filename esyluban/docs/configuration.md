@@ -1,20 +1,16 @@
 # 配置参考
 
-**给谁看**：程序员。要写或改这个项目的 `luban.conf`，或者要弄清楚某个命令行参数覆盖了什么。
+本文列出 `luban.conf` 的每个字段、`xargs` 的每个键和每个命令行参数。标着「EsyLuban 加的」的键和参数是这个 fork 自己的，在上游 Luban 的文档里查不到，其余的都是上游的。选数据格式、代码语言和输出目录，见[导出格式与输出目录](targets-and-output.md)。
 
-**读完你能做什么**：看懂 `luban.conf` 每一个字段和 `xargs` 每一个键，知道命令行怎么覆盖它们。
+## luban.conf
 
-**不该在这里找什么**：选哪种数据格式、哪种生成语言、产物落在哪个目录 —— 那些在[目标与输出](targets-and-output.md)。表怎么填在[写一张表](writing-tables.md)，右键菜单的配置在[右键菜单](context-menu.md)。
+Luban 读五个字段：`groups`、`schemaFiles`、`dataDir`、`targets`、`xargs`。其他字段 Luban 不读，`contextMenu` 由右键菜单读取。
 
-下面标着 **EsyLuban 加的** 的键和参数是这个 fork 自己的，上游 Luban 没有，去上游文档里查不到；其余的都是上游的。
+- 所有相对路径以 `luban.conf` 所在的文件夹（`Tools/Luban/`）为起点。
+- 文件按 UTF-8 读取。
+- 不要写 JSON 注释和末尾多余的逗号。Luban 能读，右键菜单用 Windows PowerShell 5.1 读这个文件，两样都不接受。
 
----
-
-## luban.conf 的五个字段
-
-Luban 只读这五个：`groups`、`schemaFiles`、`dataDir`、`targets`、`xargs`。多写的字段被静默忽略 —— `contextMenu` 就是这样一个，Luban 不看它，右键脚本看。
-
-能直接用的最小配置。`esyluban/templates/luban.conf` 就是它，外加一段 `contextMenu`，和示例表的英文版要用的 `esyluban.variants=en`：
+最小的配置：
 
 ```json
 {
@@ -29,11 +25,11 @@ Luban 只读这五个：`groups`、`schemaFiles`、`dataDir`、`targets`、`xarg
 }
 ```
 
-所有相对路径都以 `luban.conf` 所在目录（即 `Tools/Luban/`）为基准。
+发布包里的 `luban.conf` 是这份配置加上 `contextMenu` 一节，以及示例表的英文版要用的 `esyluban.variants=en`。
 
 ### groups
 
-声明有哪些分组、哪些是默认组。
+声明有哪些分组，哪些是缺省分组：
 
 ```json
 [ {"names":["c"], "default":true},
@@ -41,11 +37,11 @@ Luban 只读这五个：`groups`、`schemaFiles`、`dataDir`、`targets`、`xarg
   {"names":["t"], "default":false} ]
 ```
 
-`##group` 留空的字段属于所有默认组。`default:false` 的组只有被 target 显式绑定时才会导出 —— 因此一个只绑 `t` 组的 target，配上一张 `##group` 全空的表，会导出**零张表**。零产物 + 默认开启的清理曾是静默清空输出目录的主要路径，现在有安全闸拦着，见[目标与输出 · 输出目录会被清空](targets-and-output.md#输出目录会被清空)。
+没标分组的表和字段属于所有缺省分组。`default:false` 的分组只在 target 明确绑定时导出，所以一个只绑定 `t` 的 target 遇到没标分组的表时，一张表都不导出。这时 EsyLuban 拒绝清理输出文件夹，见[导出格式与输出目录](targets-and-output.md#清理的安全检查)。
 
 ### schemaFiles
 
-schema 定义的入口。`type` 留空表示按文件内容自己声明，`bean` / `enum` 则明确指定：
+几个文件共用的结构、枚举和表的定义文件：
 
 ```json
 [ {"fileName":"../../DataTables/Defines",        "type":""},
@@ -53,212 +49,179 @@ schema 定义的入口。`type` 留空表示按文件内容自己声明，`bean`
   {"fileName":"../../DataTables/__enums__.xlsx", "type":"enum"} ]
 ```
 
-给目录会被展开成目录下的全部文件。列出的路径不存在会直接报错（`failed to load schema file`）。
+- `type` 空着时按文件的内容判断，`bean`、`enum` 明确指定。
+- 写文件夹时，读文件夹里的所有文件。
+- 列出的路径不存在时报错，导出中止。
+- 定义都写在表里时，这里写空数组。发布包里的配置就是空数组。
+- 不要把数据文件夹写进来。表由 `dataDir` 下各个 sheet 的 A1、B1 声明，`schemaFiles` 只读列出的文件。
 
-**结构写在表自己身上时，这里可以留空数组** —— 模板就是空的。那种表在 B1 加 `read_schema_from_file="true"`，结构从本表的 `##var`/`##type` 行读。
-
-⚠ 不要把数据目录配进 `schemaFiles`。「扫描数据目录、发现哪些表要导出」是 tableImporter 的职责，`schemaFiles` 只处理显式列出的文件。
+定义文件的写法见[常见配置](recipes.md#多张表共用的结构与枚举)。
 
 ### dataDir
 
-数据根目录。tableImporter 从这里往下扫。
+数据文件夹，导出时从这里逐层查找表。
 
 ### targets
 
-表 target 的定义，这是 `-t` 的取值来源。
+表 target 的定义，`-t` 的取值来自这里。
 
 | 字段 | 作用 |
 |---|---|
-| `name` | `-t` 用的名字，你自己起 |
-| `manager` | 生成的管理类名，通常 `Tables` |
-| `groups` | 绑定哪些 group，决定这个 target 导出哪些表和字段 |
+| `name` | `-t` 用的名字，自己起 |
+| `manager` | 生成的入口类的名字，通常是 `Tables` |
+| `groups` | 绑定的分组，决定这个 target 导出哪些表和字段 |
 | `topModule` | 生成代码的顶层命名空间 |
 
-一份常见的分工：
+常见的分工：
 
-| target | groups | 导出什么 |
+| target | groups | 导出 |
 |---|---|---|
-| client | `c` | 客户端要的表 |
-| server | `s` | 服务端要的表 |
-| test | `t` | 仅测试或内部数据。`t` 通常设 `default:false`，这样不标 group 的表不会进来 |
-| all | `c` `s` `e` | 全量导出 |
+| `client` | `c` | 客户端要的表 |
+| `server` | `s` | 服务端要的表 |
+| `test` | `t` | 只用于测试的数据。`t` 通常设为 `default:false`，没标分组的表不会进来 |
+| `all` | `c` `s` `e` | 全部 |
 
-#### 同一份数据换个命名空间：`editor` 这类 target
+`groups` 决定导出哪些表和字段，`topModule` 决定生成的代码叫什么，两者互不相关。同一张表在 `client` 和 `server` 下可以有不同的列，结构里的字段也按分组筛选。
 
-本仓库的示例工程里还有一个 `editor`，它绑的 group 和 `client` **完全一样**：
+#### 同一份数据换一个命名空间
+
+仓库的示例工程里有一个 `editor` target，绑定的分组与 `client` 完全相同：
 
 ```json
 {"name":"client", "groups":["c"], "topModule":"cfg"},
 {"name":"editor", "groups":["c"], "topModule":"editor.cfg"}
 ```
 
-两者导出的**数据文件一模一样**，唯一区别是生成代码的顶层命名空间。这不是笔误，
-是一个具体用途：Unity 的编辑器程序集与运行时程序集需要各有一套配置类，否则同名
-类型会冲突。同一份数据生成两遍代码、放进两个命名空间，就解决了。
+两者导出的数据完全相同，只有生成代码的顶层命名空间不同。这不是笔误：Unity 的编辑器程序集与运行时程序集各要一套配置类，否则同名的类型冲突。同一份数据生成两份代码，放进两个命名空间。
 
-所以 `editor` 绑的是「编辑器**需要哪些数据**」（和客户端一样），不是「哪些数据
-是给编辑器的」。如果你确实有一批只给编辑器用的表，那就给它们标 `group="e"` 并让
-`editor` 绑 `e` —— 但多数项目里编辑器要看的就是客户端那一份，于是 `e` 组是空的。
-
-`groups` 决定导出**哪些表和哪些字段**，`topModule` 决定生成代码**叫什么**。
-这两件事正交，一个 target 可以只用其中一个。
-
-字段级过滤容易被忽略：同一张表在 `client` 和 `server` 下可以有不同的列，
-嵌套 bean 里的字段也一样会被过滤。示例语料的 `test.DemoGroup` 就是这个用例
-（`x5` 是个嵌套 bean，它自己的字段也按组筛），回归会逐字段验证。
-
-`targets` 里的名字与 `-d` / `-c` 的取值是三套不同的东西，混淆它们是配置踩坑的主要来源 —— 见[目标与输出 ·「target」是三个不同的东西](targets-and-output.md#target是三个不同的东西)。
+所以 `editor` 绑定的是编辑器需要的数据（与客户端相同），不是专给编辑器的数据。确实有一批只给编辑器用的表时，给这些表标 `group="e"`，让 `editor` 绑定 `e`。
 
 ### xargs
 
-运行参数，字符串数组，每项 `key=value`。下一节展开。
+运行参数，字符串数组，每一项是 `key=value`，见下一节。
 
-### contextMenu（Luban 不读）
+### contextMenu
 
-右键脚本从同一份 `luban.conf` 里读它，格式与含义见[右键菜单](context-menu.md)。
+右键菜单读取，Luban 不读，不影响命令行导出。写法见[右键菜单](context-menu.md#配置菜单)。
 
-写在这个字段里的东西不影响命令行导出。
+## xargs 的键
 
----
+每一项是 `key=value`。键可以带前缀：`namespace.key=value`。查找时先找完整的键，找不到时去掉前缀的最后一段再找，直到不带前缀的键。
 
-## xargs 参数
-
-每项是 `key=value`，键可以带命名空间前缀 `namespace.key=value`。查找时先试带前缀的完整键，找不到就砍掉前缀的最后一段再试，直到全局键。
-
-⚠ **前缀只认 dataTarget 与 codeTarget，不认 `targets` 里的表 target 名。** 写 `client.outputDataDir=` 既不报错也不生效。这一条写透在[目标与输出 · xargs 的前缀只认 dataTarget 与 codeTarget](targets-and-output.md#xargs-的前缀只认-datatarget-与-codetarget)，EsyLuban 会对这类键打 `[dead xargs]` 警告。
+前缀只认 dataTarget 和 codeTarget 的名字，不认 `targets` 里的表 target。写 `client.outputDataDir=` 不报错也不生效，EsyLuban 为这类键打一条 `[dead xargs]` 告警，见[导出格式与输出目录](targets-and-output.md#xargs-的前缀只认-datatarget-和-codetarget)。
 
 ### 输出
 
 | 键 | 作用 |
 |---|---|
-| `outputDataDir` | 数据输出目录 |
-| `outputCodeDir` | 代码输出目录 |
-| `{dataTarget}.outputDataDir` | 按数据格式细分，如 `json.outputDataDir` |
-| `{codeTarget}.outputCodeDir` | 按代码语言细分，如 `cs-simple-json.outputCodeDir` |
-| `{dataTarget}.fileExt` | 数据文件后缀 |
-| `outputCodeExtension` | 代码文件后缀 |
+| `outputDataDir` | 数据的输出文件夹 |
+| `outputCodeDir` | 代码的输出文件夹 |
+| `{dataTarget}.outputDataDir` | 某种数据格式的输出文件夹，比如 `json.outputDataDir` |
+| `{codeTarget}.outputCodeDir` | 某种代码语言的输出文件夹，比如 `cs-simple-json.outputCodeDir` |
+| `{dataTarget}.fileExt` | 数据文件的扩展名 |
+| `outputCodeExtension` | 代码文件的扩展名 |
 
-解析只有两层：带前缀的键 → 全局键。详见[目标与输出 · 输出目录的解析规则](targets-and-output.md#输出目录的解析规则)。
+查找顺序见[导出格式与输出目录](targets-and-output.md#查找规则)。
 
 ### 清理
 
 | 键 | 作用 |
 |---|---|
-| `cleanUpOutputDir` | 导出前删掉输出目录里不属于本次产物的文件。**默认开启** |
-| `outputSaver.{dataTarget}.cleanUpOutputDir` | 同上，按格式细分 |
-| `forceCleanUpOutputDir` | **EsyLuban 加的。** 绕过 EsyLuban 的安全闸，强行清理 |
+| `cleanUpOutputDir` | 导出前删掉输出文件夹里不属于这次产物的文件。缺省开启 |
+| `outputSaver.{dataTarget}.cleanUpOutputDir` | 同上，只对一种数据格式 |
+| `forceCleanUpOutputDir` | EsyLuban 加的。跳过清理的安全检查，强制清理 |
 
-⚠ **带命名空间的键会压过命令行的全局键。** 命令行 `-x` 只在**键完全相同**时覆盖 conf 里的同名键；而查找是先试带前缀的。所以 conf 里写死 `outputSaver.json.cleanUpOutputDir=1`，会让命令行的 `-x cleanUpOutputDir=0` 失效 —— 右键局部导表会重新变成「删光其他所有表」。右键脚本为此同时传了两层的关闭键。
+带前缀的键优先于命令行的不带前缀的键。命令行的 `-x` 只覆盖 `luban.conf` 里完全同名的键，而查找时先找带前缀的。所以 `luban.conf` 里写了 `outputSaver.json.cleanUpOutputDir=1` 时，命令行的 `-x cleanUpOutputDir=0` 不起作用，右键导出几张表时会删掉其他表的产物。右键菜单为此两种键都传。不写这两个键时缺省就是开启，所以不必写。
 
-不写这两个键最省事：默认值就是开启，写出来只带来上面这个风险。清理的危险与安全闸见[目标与输出](targets-and-output.md#输出目录会被清空)。
+清理的规则和安全检查见[导出格式与输出目录](targets-and-output.md#输出文件夹会被清理)。
 
 ### 校验、变体与多语言
 
 | 键 | 作用 |
 |---|---|
-| `pathValidator.rootDir` | `path` 校验器的路径基准。指向**工程根**，不是 `Assets` 本身 |
-| `esyluban.variants` | **EsyLuban 加的。** 声明有哪些变体，如 `esyluban.variants=en`，逗号隔开。默认版之外，每个变体导出完整的一份，放在输出目录下以变体命名的子目录里。没写它时 `variant_` 只是普通文件夹 |
-| `l10n.*` | 上游 Luban 的本地化：导出时把 key 换成文字，每种语言一套数据。EsyLuban 推荐的多语言做法不用它，见[多语言](localization.md) |
+| `pathValidator.rootDir` | `path` 检查的路径起点。指向工程的根目录，不是 `Assets` 文件夹。没有这个键时 `path` 检查全部跳过 |
+| `esyluban.variants` | EsyLuban 加的。声明有哪些变体，比如 `esyluban.variants=en`，几个变体以 `,` 分隔。默认版之外，每个变体导出完整的一份，放在输出文件夹下以变体命名的子文件夹里。没写这个键时，`variant_` 文件夹只是普通的文件夹 |
+| `l10n.*` | 上游 Luban 的本地化：导出时把 key 换成文字，每种语言一套数据。EsyLuban 推荐的多语言做法不用这组键，见[多语言](localization.md) |
 
 ### 代码风格
 
-| 键 | 作用 | 例 |
+| 键 | 作用 | 例子 |
 |---|---|---|
-| `codeStyle` | 命名风格套装 | `csharp-default` / `java-default` |
-| `namingConvention.{codeTarget}.{位置}` | 单独覆盖某一处的命名 | `namingConvention.cs-bin.field=pascal` |
-| `{code\|data}.lineEnding` | 换行符 | |
-| `{codeTarget\|dataTarget}.fileEncoding` | 文件编码 | |
-
-一个项目定一套，别按 target 各配一份 —— 生成代码是要被人读的。
+| `codeStyle` | 一套命名风格 | `csharp-default`、`java-default` |
+| `namingConvention.{codeTarget}.{位置}` | 单独改某一处的命名 | `namingConvention.cs-bin.field=pascal` |
+| `code.lineEnding`、`data.lineEnding` | 换行符 | |
+| `{codeTarget}.fileEncoding`、`{dataTarget}.fileEncoding` | 文件编码 | |
 
 ### 数据格式
 
 | 键 | 作用 |
 |---|---|
-| `json.compact` | `1` = 不缩进不换行。产物体积小，但 diff 不可读 |
+| `json.compact` | `1` 表示不缩进、不换行。产物更小，但难以比较差异 |
 
-### 扫描
+### 查找范围
 
 | 键 | 作用 |
 |---|---|
-| `tableImporter.scanPath` | **EsyLuban 加的。** 限制扫描范围，只导这个文件或目录下的表 |
+| `tableImporter.scanPath` | EsyLuban 加的。只导出这个文件或文件夹里的表 |
 
-写死在 `xargs` 里会永久缩小全局扫描范围，全量导出就再也不全了。它的正常用法是命令行临时传入。
+这个键用于命令行临时传入。写进 `luban.conf` 的 `xargs` 时，全量导出也只导出这个范围里的表。
 
 ### 扩展点
 
-`outputSaver`、`dataExporter`、`codePostprocess`、`dataPostprocess`、`schemaCollector`、`tableImporter`、类型映射（`{类型}.type` / `{类型}.constructor`）—— 保持默认，更换属于二次开发。
+`outputSaver`、`dataExporter`、`codePostprocess`、`dataPostprocess`、`schemaCollector`、`tableImporter`、类型映射（`{类型}.type`、`{类型}.constructor`）用缺省值，更换这些实现属于二次开发。
 
-EsyLuban 自身就是用这套扩展点实现的（`outputSaver`、`tableImporter`、`schemaCollector` 被 `Priority` 覆盖，见[它是怎么工作的](how-it-works.md)），换掉它们会连带丢掉安全闸、自包含表和变体。
+EsyLuban 自己通过扩展点实现：`outputSaver`、`tableImporter`、`schemaCollector` 被更高的 `Priority` 替换，见[工作原理](how-it-works.md#esyluban-的介入点)。换掉这三个扩展点的实现，会同时失去清理的安全检查、A1 和 B1 的写法以及变体。
 
----
+## 表的查找规则
 
-## 表扫描规则
+导出时从 `dataDir` 逐层查找 Excel 文件，跳过：
 
-tableImporter 默认扫 `dataDir` 全目录，自动跳过：
+- 名为 `__tables__`、`__beans__`、`__enums__` 的文件。
+- 路径中任意一段以 `.`、`_` 或 `~` 开头的文件和文件夹。
 
-- 文件名为 `__tables__` / `__beans__` / `__enums__` 的表
-- **路径中任意一段**以 `.` / `_` / `~` 开头的文件或目录（`FileUtil.IsIgnoreFile`）
+`Defines` 文件夹不在跳过之列。在 `Defines` 里放一个 A1 是 `##export` 的 xlsx，这个文件会被当成数据表导出。
 
-⚠ `Defines` 目录**不在**忽略之列。它躲过扫描只是因为里面通常只有 `.xml`。在 `Defines/` 下放一个带 `##export` 的 xlsx，它同样会被当成数据表导入。
-
-右键菜单不走 `scanPath`：它先用 `--listTables <所选路径>` 拿到范围内的表全名，再用 `-o` 逐个限定输出，同时保持 schema 全量加载，这样跨表引用仍能解析。
-
----
+右键菜单不用 `tableImporter.scanPath`。右键菜单先用 `--listTables <所选路径>` 取得范围里的表名，再用 `-o` 逐个指定要导出的表，结构仍然全部读取，表之间的引用照常能找到。
 
 ## 命令行参数
 
-右键菜单内部就是命令行调用，`gen.bat` 也是。
+右键菜单和 `gen.bat` 最终都运行这些参数。
 
 | 参数 | 长名 | 作用 |
 |---|---|---|
-| | `--conf` | 配置文件路径。**必填** |
-| `-t` | `--target` | 表 target，取自 `targets`。**必填** |
+| | `--conf` | 配置文件的路径。必填，`gen.bat`、`check.bat` 自动传入 |
+| `-t` | `--target` | 表 target，取自 `targets`。必填 |
 | `-d` | `--dataTarget` | 数据格式 |
-| `-c` | `--codeTarget` | 生成语言 |
-| `-o` | `--outputTable` | 只输出指定的表（可多次）。用了变体的项目里写 `表名@变体` 只导那个变体，这个写法是 **EsyLuban 加的** |
-| `-x` | `--xargs` | 运行参数，`-x key=val`，可多次 |
-| `-f` | `--forceLoadTableDatas` | 没有 dataTarget 时也加载数据。纯校验用 |
-| `-i` / `-e` | `--includeTag` / `--excludeTag` | 按记录 tag 过滤 |
-| | `--variant` | 上游的字段变体和表变体，如 `--variant Item.name=en`。**不推荐使用**：同一份数据的几个版本用 `variant_` 文件夹，见[写一张表](writing-tables.md#同一张表要有几个版本)。它和 `esyluban.variants` 无关 |
-| | `--timeZone` | datetime 的时区 |
-| | `--strict` | 有校验失败就以退出码 1 结束。Luban 5 之前叫 `--validationFailAsError`，旧名字现在是未知参数，会让整次运行直接失败 |
-| | `--locale` | 报错与告警的语言，`zh` 或 `en`。不写时跟随 Windows 界面语言。`gen.bat`、`check.bat` 会原样传给 Luban，右键菜单写进 `contextMenu` 的 `extraArgs` |
-| | `--customTemplateDir` | 自定义模板目录 |
-| `-w` | `--watchDir` | 盯住一个目录，文件一变就重新导出。**开发期挂在后台很省事** —— 策划存盘即可在游戏里看到，不必每次去点右键 |
-| | `--listTables` | **EsyLuban 加的。** 列出指定路径下的表全名后退出，不编译不校验 |
-| `-s` | `--schemaCollector` | schema 收集器 |
-| `-p` | `--pipeline` | 流水线 |
-| `-l` | `--logConfig` | nlog 配置，缺省 `nlog.xml` |
-| `-v` | `--verbose` | 详细日志 |
+| `-c` | `--codeTarget` | 代码语言 |
+| `-o` | `--outputTable` | 只导出指定的表，可以写几次。用了变体的项目里写 `表名@变体` 只导出这个变体，这种写法是 EsyLuban 加的 |
+| `-x` | `--xargs` | 运行参数，`-x key=val`，可以写几次 |
+| `-f` | `--forceLoadTableDatas` | 没有 `-d` 时也读取并检查所有数据，用于只检查不导出 |
+| `-i`、`-e` | `--includeTag`、`--excludeTag` | 只导出带这个记录标签的记录，或者导出所有不带这个标签的记录。两个参数不能同时用 |
+| | `--variant` | 上游的字段变体和表变体，比如 `--variant Item.name=en`。不推荐使用，与 `esyluban.variants` 无关，见[迁移与升级](migration-and-upgrade.md#上游的字段变体) |
+| | `--timeZone` | `datetime` 的时区 |
+| | `--strict` | 有校验失败时以退出码 1 结束 |
+| | `--locale` | 报错和告警的语言，`zh` 或 `en`。不写时随 Windows 的界面语言 |
+| | `--errorFormat` | 报错的格式，`text`（缺省）或 `json`。`json` 输出错误码，供 CI 或工具读取 |
+| | `--customTemplateDir` | 自定义代码模板的文件夹 |
+| `-w` | `--watchDir` | 监视一个文件夹，文件变化时重新导出 |
+| | `--listTables` | EsyLuban 加的。列出指定路径里的表名后退出，不检查也不生成 |
+| `-s` | `--schemaCollector` | 结构收集器的名字 |
+| `-p` | `--pipeline` | 流水线的名字 |
+| `-l` | `--logConfig` | NLog 配置文件，缺省为 `nlog.xml` |
+| `-v` | `--verbose` | 输出详细日志 |
 
-`--listTables` 把表名写到 stdout（每行一个），日志走 stderr，方便调用方按行读。
+`--listTables` 把表名写到标准输出，一行一个，日志写到标准错误，调用方可以逐行读取。
 
-### 命令行与 conf 的覆盖关系
+### 命令行与 luban.conf 的覆盖关系
 
-conf 的 `xargs` 与命令行 `-x` 合并成同一张表，**同名键**由命令行胜出。注意「同名」是字面相同：`-x cleanUpOutputDir=0` 覆盖不了 conf 里的 `outputSaver.json.cleanUpOutputDir=1`，因为那是两个不同的键，而查找时前缀那个先被找到。
+`luban.conf` 的 `xargs` 与命令行的 `-x` 合成一张表，同名的键以命令行为准。同名指字面相同：`-x cleanUpOutputDir=0` 不覆盖 `luban.conf` 里的 `outputSaver.json.cleanUpOutputDir=1`，两者是不同的键，查找时先找到带前缀的那个。
 
-把参数收敛到 `luban.conf`，命令行只放每次调用真正不同的东西（`-t`、`-o`、按 target 分的输出目录）。多个入口脚本各维护一套参数，最后总会漂移。
+## 退出码
 
----
+| 情况 | 例子 | 退出码 | 产物 |
+|---|---|---|---|
+| 导出中止 | 主键重复、值转换不了类型、找不到结构 | 1 | 不生成 |
+| 校验失败，不带 `--strict` | `ref` 指向不存在的记录、`path` 找不到文件、`regex` 不匹配 | 0 | 照常生成 |
+| 校验失败，带 `--strict` | 同上 | 1 | 照常生成 |
 
-## 出错时会发生什么
-
-两类失败的行为完全不同，别混：
-
-| 类型 | 例子 | 行为 |
-|---|---|---|
-| **解析 / 结构错误** | 主键重复、类型转不过去、schema 找不到 | 抛异常，**整次导出中止**，退出码 1，一个文件都不产出 |
-| **校验器失败** | `ref` 指向不存在的记录、`path` 找不到文件、`regex` 不匹配 | 记 ERROR 日志，**导出照常完成**，退出码 **0** |
-
-也就是说，**校验失败默认不会让 CI 变红**。要它变红，加 `--strict`，有任何校验器失败就以退出码 1 结束。
-
-无论哪种，日志都会写出具体是哪张表、哪一行、哪个字段、来自哪个文件。查具体报错对应什么原因，见[出错了怎么办](troubleshooting.md)。
-
----
-
-## 两个格式上的坑
-
-**JSON 注释与尾逗号**：Luban 自己接受（解析时开了 `ReadCommentHandling.Skip` 与 `AllowTrailingCommas`），但右键脚本用 Windows PowerShell 5.1 的 `ConvertFrom-Json` 读同一份文件，两样都不接受。同一份 conf，Luban 读得了、右键读不了。需要写说明就写在项目文档里，别写进 `luban.conf`。
-
-**编码**：`luban.conf` 按 UTF-8 读取。
+日志写出具体是哪张表、哪条记录、哪个字段、来自哪个文件。报错的原因和处理办法见[报错速查](troubleshooting.md)。

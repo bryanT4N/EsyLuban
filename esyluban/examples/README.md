@@ -1,70 +1,44 @@
 # 示例工程：出处与构成
 
-## 数据来自哪里
+## 数据的出处
 
-本目录下**绝大部分配置表源自上游示例仓库**
-[`focus-creative-games/luban_examples`](https://github.com/focus-creative-games/luban_examples)
-—— 与 Luban 主仓库分开的独立仓库，采用 **MIT License, Copyright (c) 2020 focus creative games**。
+本文件夹下的大部分表来自上游的示例仓库 [`focus-creative-games/luban_examples`](https://github.com/focus-creative-games/luban_examples)。那是与 Luban 主仓库分开的仓库，许可是 MIT License，Copyright (c) 2020 focus creative games。
 
 | | |
 |---|---|
-| **取数自** | `luban_examples@879f5c5`（Luban v4.5.0 时期） |
-| **取数时间** | 2026-01-22 / 23 |
-| **许可证核实** | 2026-07-26 |
-| **迁移记录** | `esyluban/docs/internal/archive/migration_report_20260122.json`，逐文件记录，共 215 项 |
+| 取自 | `luban_examples@879f5c5`（Luban v4.5.0 时期） |
+| 取数时间 | 2026-01-22 至 23 |
+| 许可的核实 | 2026-07-26 |
 
-> 这三个日期此前只写了一个「2026-07-26 clone 核实」，很容易被读成取数日期 ——
-> 实际取数在半年前。而缺的那一项恰恰是最要紧的：**上游 commit hash**。
-> `core` 基线的全部价值建立在「这份语料对应上游某个确切状态」之上，而那个状态
-> 得有个 hash 才说得清。
+改写做的事：把上游集中在 `__tables__.xlsx` 里的表定义，改写成每张 Excel 自己的 `A1=##export` 加 B1。数据的内容基本没改，改的是表定义写在哪里。
 
-**迁移做了什么**：把上游集中式的 `__tables__.xlsx` 表定义，改写为每张 Excel 自己的
-`A1=##export` + `B1` 元数据。**数据内容基本未改，改的是「表定义写在哪里」。**
+回归的 `core` 基线因此有意义：`esyluban/baselines/core` 是上游改写之前的版本导出的产物，拿这套基线逐字节比对，证明换了定义的写法，结果一字未变。
 
-## 我们的 XML 与上游差在哪（完整清单）
+## XML 与上游的差异
 
-`Defines/` 下有 8 个 XML，其中 7 个来自上游（`matrix.xml` 是本仓库自建的，见下节）。
-这 7 个没有经过迁移脚本 —— `migrate_xlsx.py` 只处理 `xlsx/xls/xlsm/csv` —— 所以能跟
-上游逐字节对，差异是可以穷举的，不必靠信任。归一化掉格式噪音后，
-**全部非 `<table>` 差异只有两类**：
+`Defines/` 下的 XML 里，`matrix.xml` 由本仓库自建，其余来自上游。来自上游的这些 XML 没有经过改写脚本（`migrate_xlsx.py` 只处理 xlsx、xls、xlsm、csv），可以与上游逐字节对照。去掉格式上的差别之后，除了 `<table>` 声明，差异只有下面几类。
 
-| 类别 | 数量 | 性质 |
-|---|---|---|
-| XML 注释被整体丢弃 | 10 处（每个文件都归零） | **我方缺陷**，已处置，见下 |
-| `alias= "换装场景"` → `alias="换装场景"` | 1 处 | 属性内空格归一，无语义 |
-| 其它内容差异 | **0** | —— |
+### 注释
 
-丢注释的原因是这批 XML 被解析后重新序列化过：`parse → serialize` 的往返默认不保留
-注释节点，同时把 `/>` 规整成 ` />`、重排缩进。这也解释了为什么**每个文件的注释数都
-恰好归零** —— 不是有人挑着删，是一次机械往返的副作用。
+改写时这批 XML 被解析后重新写出过，解析再写出的过程不保留注释，所以每个文件的注释都丢了。注释对导出没有影响，基线发现不了，所以由 `scripts/test/check_xml_comments.ps1` 检查。
 
-注释对导出零影响，所以全部基线一路绿灯，没有任何东西报警。这正是它能潜伏这么久的
-原因，也是现在有 `scripts/test/check_xml_comments.ps1` 守着的原因。
-
-### 恢复了三条
-
-主体仍在 XML 里、能原样放回的：
+主体仍在 XML 里、能原样放回的三条已经恢复：
 
 | 文件 | 注释 |
 |---|---|
-| `ai.xml` | `<!--bean name="TickableTask">…` 被禁用的 bean 定义 |
-| `common.xml` | `<!-- 背包相关 -->` 分节标题 |
-| `test.xml` | `<!--var name="multi_rows3" …/-->` 被禁用的字段 |
+| `ai.xml` | `<!--bean name="TickableTask">…`，停用的结构定义 |
+| `common.xml` | `<!-- 背包相关 -->`，分节标题 |
+| `test.xml` | `<!--var name="multi_rows3" …/-->`，停用的字段 |
 
-### 另外七条不恢复，各有原因
-
-它们的**主体是 `<table>` 声明**，而 EsyLuban 的全部要点就是把 `<table>` 搬进各表
-自己的 B1。注释留在 XML 里就是在给不存在的东西写说明：
+另外七条不恢复。这七条的主体是 `<table>` 声明，而 EsyLuban 把 `<table>` 搬进了各表自己的 B1，注释留在 XML 里就是在给不存在的东西写说明：
 
 | 注释 | 不恢复的原因 |
 |---|---|
-| `test.xml` 两条 `index=` 写法说明 | 讲的是下一行 `<table index=…>` 怎么写，主体已迁走 —— **且内容是错的**，见下 |
-| `test.xml` 三条被注释掉的 `<table>` 声明 | 集中式语法的禁用示例，放回等于示范已废弃的写法 |
-| `tag.xml` `TagSwitch`、`test.xml` `TestJson2` | 注释块里 bean 与 `<table>` 声明混写，整段放回会把集中式语法带回来 |
+| `test.xml` 两条 `index=` 写法的说明 | 说明的是下一行 `<table index=…>` 的写法，主体已经迁走，而且内容是错的，见下 |
+| `test.xml` 三条注释掉的 `<table>` 声明 | 集中定义写法的停用示例，放回去等于示范已经不用的写法 |
+| `tag.xml` 的 `TagSwitch`、`test.xml` 的 `TestJson2` | 注释里结构与 `<table>` 声明混写，整段放回会带回集中定义的写法 |
 
-### 那两条 index 说明本来就是错的
-
-上游原文：
+那两条 `index=` 说明的上游原文：
 
 ```xml
 <!-- index="id1,id2,id3" index="id1+id2+id3" index="id1&id2&id3" 都可以表达是 (id1,id2,id3) 联合唯一索引 -->
@@ -79,126 +53,69 @@ IsUnionIndex = IndexList.Count > 1 && !Index.Contains(',');    // 不含逗号 -
 MultiKey     = IndexList.Count > 1 &&  Index.Contains(',');    // 含逗号   -> 各自独立
 ```
 
-三个说法全错：逗号是**各自独立**不是联合；`&` 和 `|` 根本不是分隔符，写了会被当成
-一个叫 `id1&id2&id3` 的字段名，报 `index:'…' 字段不存在`。上游在 `879f5c5` 之后
-把这两行删掉了 —— 大概率正因为它是错的。
+三个说法都不对：逗号表示各自独立的索引，不是联合索引。`&` 和 `|` 不是分隔符，写了会被当成一个名为 `id1&id2&id3` 的字段，报 `index:'…' 字段不存在`。上游在 `879f5c5` 之后删掉了这两行。正确的说法见[表格式参考](../docs/table-format.md#index-的含义随-mode-变化)。
 
-正确的说法在 [表格式参考 · index 的语义随 mode 变](../docs/table-format.md)，
-按实现写的，不是按注释写的。
+### 属性里的空格
 
-### 另有三行错位的说明文字，已跟进上游的修正
+`alias= "换装场景"` 写成了 `alias="换装场景"`，没有语义差别。
 
-`test.xml` 的 `DemoGroup` 里，`x1`–`x3` 后面跟着的说明文字整体错位了一格：
+### 两处有意的偏离
+
+**`DemoGroup` 删掉了三行错位的说明文字。** `test.xml` 的 `DemoGroup` 里，`x1` 至 `x3` 后面的说明文字整体错了一位：
 
 ```xml
-<var name="x1" … group="c" /> 默认属于所有分组c,s,e   ← 明明有 group="c"
-<var name="x2" … group="s" />属于 c 分组              ← 明明是 s
-<var name="x3" … group="e" />属于s分组                ← 明明是 e
+<var name="x1" … group="c" /> 默认属于所有分组c,s,e   ← 实际写了 group="c"
+<var name="x2" … group="s" />属于 c 分组              ← 实际是 s
+<var name="x3" … group="e" />属于s分组                ← 实际是 e
 ```
 
-这些是 `/>` 后面的**文本节点**，不是 XML 注释，所以没被序列化器吃掉，逐字节忠于
-`879f5c5`。**不是我们加 `##export` 行时弄歪的** —— 它们来自紧邻的 `InnerGroup`，
-在那里 `y1` 确实没有 group、`y2` 是 c、`y3` 是 s，四行都对；复制到 `DemoGroup`
-后每个字段都多了一个 group，说明文字却没跟着改。
+这三行是 `/>` 后面的文本节点，不是注释，所以没有丢失。这三行复制自旁边的 `InnerGroup`，在那里每一行都对，复制到 `DemoGroup` 后每个字段多了一个分组，说明文字没有跟着改。上游在 `879f5c5` 之后删掉了这三行，本仓库跟着删掉。
 
-上游在 `879f5c5` 之后把这三行删掉了，本仓库跟进了这处修正。所以这是**语料相对
-`879f5c5` 的一处有意偏离**，记在这里以免下次复核时被当成意外。
-
-### `DemoExplicitType.x7` 的类型由 `bigint` 改为 `long`
-
-上游 Luban 5.2.0 删除了 `bigint` 类型。`test.xml` 里 `DemoExplicitType` 的 `x7` 原本写的是
-`bigint`，不改会报 `invalid type`，整次导出中止，所以本仓库把它改成了 `long`。这是语料相对
-`879f5c5` 的另一处有意偏离。
-
-`bigint` 与 `long` 生成的代码相同（C# 里都是 `long`），各基线不受影响；也没有表用到
-`DemoExplicitType`。
-
-## 为什么不跟进上游最新版
-
-**因为"旧版有误导性内容"这个理由已经在上面被直接消掉了**，而不是靠换版本消掉的。
-剩下的差异不值得重跑迁移：
-
-- 上游 `879f5c5` → `725e280`（2026-07-19）对 `DataTables` 只有三个提交
-- 绝大部分是 `Datas/` → `Data/` 目录改名，波及 128 个文件但内容不变 ——
-  **而我们的语料早已不用上游的目录结构**
-- `test.xml` 里 `InnerGroup` 与 `x5` 各加了一个 `group="c"`，实测对导出零影响：
-  `core` 基线与当前输出逐字节一致
-- 新增一个 `lite_types.lit`（Luban lite 格式的定义文件，与自包含路线无关）
-- **没有新增任何表**
-
-而代价是重跑一次迁移 —— 那个工具至今没有在复杂语料上验证过（见
-`scripts/authoring/migrate_xlsx.py` 文件头）。所以语料停在 `879f5c5`。
-
-上游若出现真正的新表或新特性语料，届时再评估。
+**`DemoExplicitType.x7` 的类型由 `bigint` 改为 `long`。** 上游 Luban 5.2.0 删除了 `bigint` 类型，不改会报 `invalid type`，导出中止。`bigint` 与 `long` 生成的代码相同（C# 里都是 `long`），各套基线不受影响，也没有表用到 `DemoExplicitType`。
 
 ### 复核方法
 
-不必相信上面这张表。重跑一遍：
+重新比对一遍：
 
 ```bash
 git clone https://github.com/focus-creative-games/luban_examples
 git -C luban_examples checkout 879f5c5
-# 逐文件比对 luban_examples/DataTables/Defines/*.xml 与本仓库同名文件，
-# 归一化 `\s*/>` -> ` />` 和缩进后，差异应当只剩四类，别无其它：
-#   1. <table> 声明行         —— 已搬进各表 B1
-#   2. 上面列出的 7 条未恢复注释
-#   3. DemoGroup x1-x3 的三行错位说明文字 —— 跟进了上游后来的删除
-#   4. DemoExplicitType x7 的 bigint 改为 long —— 上游 5.2.0 删除了 bigint
+# 逐个比对 luban_examples/DataTables/Defines/*.xml 与本仓库的同名文件，
+# 把 `\s*/>` 统一为 ` />`、统一缩进之后，差异只剩四类：
+#   1. <table> 声明行，已经搬进各表的 B1
+#   2. 上面列出的七条没有恢复的注释
+#   3. DemoGroup x1 至 x3 的三行错位说明文字，跟着上游删掉
+#   4. DemoExplicitType x7 的 bigint 改为 long，上游 5.2.0 删除了 bigint
 ```
 
-`scripts/test/check_xml_comments.ps1` 把其中可离线验证的部分接进了回归：三条恢复
-的注释必须在、不许出现活的 `<table>` 声明、dev 与 release 两份副本必须逐字节一致。
+`scripts/test/check_xml_comments.ps1` 把其中能离线检查的部分接进了回归：恢复的三条注释必须在，不能出现生效的 `<table>` 声明，dev 与 release 两份副本必须逐字节一致。
 
-正因为数据来自上游，回归测试的**核心基线**才有意义：
-`esyluban/baselines/core` 的 53 个 json 是上游未迁移版本跑出来的输出，
-用它逐字节比对，可以证明"换了定义方式，结果一字未变"。
+## 语料停在 879f5c5
 
-## 哪些是 EsyLuban 自建的
+跟进上游更新的语料要重新运行一次改写，而改写工具没有在复杂的语料上验证过（见 `scripts/authoring/migrate_xlsx.py` 的文件头）。上游在 `879f5c5` 之后对 `DataTables` 的改动以文件夹改名为主，没有新增表，所以语料停在 `879f5c5`。上游出现新的表或新功能的语料时再评估。
 
-`dev/DataTables` 约 140 个文件中，自建的只有 9 个：
+## EsyLuban 自建的文件
+
+`dev/DataTables` 里由本仓库自建的文件：
 
 | 路径 | 用途 |
 |---|---|
-| `matrix/`（3 个） | 功能覆盖矩阵测例，含 `group_fields.xlsx`：字段级 group 的三种写法及优先级 |
-| `Defines/matrix.xml` | **唯一一份自建的 schema XML**。声明带 group 的 bean / enum —— 上游语料里这两种写法是零使用，没有它就测不到类型级过滤。故意不被任何表引用：类型级 group 在 `CollectRefTypes` 里判定，与有没有表指向它无关 |
-| `negatives/`（2 个） | 故意失败的负例（regex / range / set / not-default / path） |
-| `Assets/`（1 个） | path 校验用的占位资源 |
-| `test/inline_defs.xlsx` | 内联 `__enums__` / `__beans__` 子表测例 |
-| `test/minimal_b1.xlsx` | 最简 B1 写法样例（仅 `full_name` + `read_schema_from_file`） |
+| `matrix/` | 功能覆盖的测试表，其中 `group_fields.xlsx` 覆盖字段分组的三种写法与优先级 |
+| `Defines/matrix.xml` | 唯一一份自建的 XML 定义。声明带分组的结构和枚举，上游的语料里没有这两种写法，没有这份定义就测不到类型的分组。有意不被任何表引用：类型的分组在 `CollectRefTypes` 里判定，与有没有表引用无关 |
+| `negatives/` | 故意写错、让校验器报错的负例 |
+| `Assets/` | `path` 检查用的占位资源 |
+| `test/inline_defs.xlsx` | 表内 `__enums__`、`__beans__` sheet 的测试表 |
+| `test/minimal_b1.xlsx` | 最简的 B1 写法（只有 `full_name` 和 `read_schema_from_file`） |
 
-其余目录（`ai` `blueprint` `bonus` `clothes` `common` `error` `item` `l10n` `mail`
-`role` `tag_datas` `test` `Defines`）均来自上游。所以像 `test.TestExcelBean1`、
-`ai.TbBlackboard`、`通用道具表` 这类看着突兀的表名，都是上游的测试资产。
+其余文件夹（`ai`、`blueprint`、`bonus`、`clothes`、`common`、`error`、`item`、`l10n`、`mail`、`role`、`tag_datas`、`test`、`Defines`）的内容来自上游。`test.TestExcelBean1`、`ai.TbBlackboard`、`通用道具表` 这类看起来突兀的表名，都是上游的测试数据。
 
-## dev / release 的分法是 EsyLuban 自己的
+## dev 与 release 的分工
 
-**不是上游的划分。** 上游 `luban_examples` 按「目标语言 + 数据格式」分工程：
-
-```
-luban_examples/Projects/          （共 20+ 个，各自带一套 gen.bat）
-├─ Csharp_Unity_json/  Csharp_Unity_bin/  Csharp_Unity_Editor_json/
-├─ Csharp_DotNet_bin/  Csharp_DotNet_json/  Csharp_NewtonSoft_json/
-├─ Cpp_rawptr_bin/  Cpp_sharedptr_bin/  Dart_json/  Flatbuffers_json/
-└─ CfgValidator/  Csharp_Protobuf/  …
-```
-
-EsyLuban 改为**按用途分**，是 2026-01-24 从单一的 `EsyLuban_Example` 拆出来的
-（可见 `esyluban/baselines/baseline_log.md` 的时间线：16:02 还是单一工程，
-20:11 已变为 `_dev`）：
+上游 `luban_examples` 按目标语言和数据格式分工程（`Csharp_Unity_json`、`Csharp_DotNet_bin`、`Cpp_rawptr_bin` 这样二十多个，各带一套 `gen.bat`）。EsyLuban 按用途分：
 
 | | 回答的问题 | 特征 |
 |---|---|---|
-| `dev` | **生成结果对不对？** | 含 `matrix/`、`negatives/`、`Assets/`；输出到 `TestOutputs/`，与两份基线做 SHA256 逐文件比对 |
-| `release` | **生成的东西真能用吗？** | 数据干净、无负例；输出进真实 Unity 工程 `Projects/Csharp_Unity_json` |
+| `dev` | 生成的结果对不对 | 含 `matrix/`、`negatives/`、`Assets/`。产物输出到 `TestOutputs/`，与基线逐个文件比较 SHA256 |
+| `release` | 生成的东西能不能用 | 数据干净，没有负例。产物输出到真实的 Unity 工程 `Projects/Csharp_Unity_json` |
 
-两者不可合并：给 `release` 加负例就没法当示例（满屏报错），给 `dev` 去掉负例
-就失去负向覆盖。
-
-上游那一堆按语言分的工程里，本仓库只保留了 `Csharp_Unity_json` 一个
-（它本身仍是上游资产），其余未纳入。
-
-## 顺带一提
-
-上游"每个工程各有一套 `gen.bat`、要手动进目录去跑"，正是 EsyLuban 立项时记录的
-痛点之一（见 `docs/internal/archive/esyluban_complete_analysis_aborted.md`）。
-现在的做法是：运行时全仓库共享一份，配置随工程走，再由右键菜单直接导出所选范围。
+两者不能合并：`release` 加了负例就不能当示例（满屏报错），`dev` 去掉负例就失去了负向的覆盖。上游按语言分的工程里，本仓库只保留了 `Csharp_Unity_json`，这个工程本身仍是上游的内容。

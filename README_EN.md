@@ -28,7 +28,7 @@ EsyLuban is a game config table exporter built for game designers. It exports Ex
 - `##export` in A1 marks the sheet for export.
 - `full_name` in B1 is the table's full name, in the form `module.TableName`. It is required.
 - When the `##var` and `##type` rows of this sheet hold the field names and types, B1 also needs `read_schema_from_file="true"`.
-- Every other B1 key has a default. The Chinese guide [Writing a table](esyluban/docs/writing-tables.md) covers them.
+- Every other B1 key has a default. The Chinese [table format reference](esyluban/docs/table-format.md#b1-单元格) lists them.
 
 ## Quick start
 
@@ -63,7 +63,7 @@ After you move the same tables to A1 and B1, the exported data is byte-identical
 
 The documentation is in Chinese. Error messages follow the Windows display language, so they are in English on an English system.
 
-- Filling in tables, for designers: [Writing a table](esyluban/docs/writing-tables.md)
+- Filling in tables, for designers: [Writing your first table](esyluban/docs/writing-tables.md)
 - Setting up a project, for programmers: [Set up your project](esyluban/docs/setup.md)
 - Causes and fixes for errors: [Troubleshooting](esyluban/docs/troubleshooting.md)
 - Changes in each release: [Changelog](CHANGELOG.md)

@@ -1,18 +1,15 @@
 # 参与开发
 
-**给谁看**：想改 EsyLuban 本身的人。只是想用它的话，去 [文档索引](README.md)。
-
-**读完你能做什么**：把仓库跑起来、知道改动会被哪些东西检查、知道怎么加一条检查。
-
----
+本文说明怎样构建和测试 EsyLuban，改动会被哪些检查拦下，以及文档、提交信息和更新日志的写法。只是使用 EsyLuban 时，从[文档索引](README.md)开始。
 
 ## 环境
 
 | 需要 | 说明 |
 |---|---|
-| Windows | 工具链是 `.bat` + Windows PowerShell 5.1。核心库跨平台，工具链不跨 |
-| .NET 10 SDK | 不是运行时，是 SDK（要 `dotnet publish`） |
-| git | 有几个守卫要调用它 |
+| Windows | 工具链是 `.bat` 和 Windows PowerShell 5.1。核心库跨平台，工具链不跨平台 |
+| .NET 10 SDK | 构建要用 `dotnet publish`，只有运行时不够 |
+| git | 几个守卫要调用 git |
+| Python 与 openpyxl | 回归测试用脚本生成部分测试表 |
 
 ```bat
 git clone <你的 fork>
@@ -20,51 +17,31 @@ cd EsyLuban
 esyluban\scripts\build.bat
 ```
 
-构建产物落在 `esyluban/runtime/`，不进版本控制。
+构建产物在 `esyluban/runtime/`，不进版本控制，所以克隆之后要先构建。打 standalone 包时另外运行 `esyluban\scripts\build.bat --self-contained`，产物在 `esyluban/runtime-sc/`。
 
-## 跑测试
+仓库的根目录是上游 Luban 的原样内容，EsyLuban 自己的文件都在 `esyluban/` 里，各个文件夹的用途见 `esyluban/README.md`。
 
-三条命令，CI 里跑的也是这三条：
+## 运行测试
+
+CI 运行的是这两条：
 
 ```bat
-esyluban\scripts\test\run_unit_tests.bat            :: 上游的单元与集成测试，外加 B1 解析、报错文案、变体文件夹
-esyluban\scripts\test\run_full_tests_example.bat    :: 全回归，约 1 分钟
-esyluban\scripts\test\check_gitignore_traps.bat     :: 已含在全回归里，也可单跑
+esyluban\scripts\test\run_unit_tests.bat            :: 上游的单元与集成测试，加上 EsyLuban 的测试
+esyluban\scripts\test\run_full_tests_example.bat    :: 全量回归，约 1 分钟
 ```
 
-全回归通过时会报 `REGRESSION PASSED - N/N checks`。**N 是被断言的**：加了或删了
-一项检查而没同步 `EXPECTED_CHECKS`，它会报 `INCONCLUSIVE` 并以非零退出。一个
-没人知道自己有多大的测试套件，是可以悄悄丢掉检查的。
+全量回归通过时报 `REGRESSION PASSED - N/N checks`。N 是断言过的：增删了检查而没有同步 `EXPECTED_CHECKS` 时，报 `INCONCLUSIVE` 并以非零的退出码结束。不知道自己有多少项检查的测试套件，可能悄悄丢掉检查。
 
-### 回归在检查什么
+### 回归检查什么
 
-大致分四类，每一类都是从一次真实事故里长出来的：
+- **基线比对。** 导出的产物与基线逐个文件比较 SHA256。`core/` 是上游在改写之前的示例表上导出的产物，证明换了表的写法、结果一字未变，不能重新生成。每套基线的用途见 `esyluban/baselines/README.md`。
+- **负例。** 示例表里有故意写错的记录。校验器失效时产物的字节不变，基线发现不了，所以按来源分类计数，哪一类校验器不工作一眼可见。会让导出中止的错误单独放在 `esyluban/examples/negatives_hard/`，断言的方向相反：必须失败，而且必须因为那一条错误失败。这里覆盖重复的主键、`mode="one"` 填了几行、两张表的 B1 同名，以及变体的各种写错。
+- **使用者的入口。** 回归通过 `gen.bat` 和右键菜单导出，不直接运行 `Luban.exe`，这样 `gen.bat` 自己的问题也能被发现。右键菜单列出所选表的那一步另有一套小语料 `esyluban/examples/listing_scope/`。变体有一套语料 `esyluban/examples/variants/`，覆盖各种表的叠加、文字字段引用文本表、每种语言一张文本表、代码只生成一次、两次导出之间各版本各自清理，并走一遍真实的右键脚本。这两套语料和变体的负例由 `scripts/authoring/create_variant_cases.py` 生成，改语料先改脚本。发布包里的示例工程（`templates/`）按包的布局搭好导出一遍，示例表由 `scripts/authoring/create_template_tables.py` 生成。
+- **守卫。** 见下面[守卫](#守卫)。
 
-- **基线比对**（5 套）—— 导出产物与已知good 结果逐文件比 SHA256。`core/` 是上游
-  在未迁移语料上的输出，用来证明「换了定义方式，结果一字未变」，它不可再生。
-- **负例** —— 语料里有故意写坏的记录。校验器对 SHA256 完全不可见（它们全部失效
-  的话，输出字节一模一样），所以按来源分类计数：哪一族校验器不工作了，一眼看出。
-  另有几类会中止整个导出的硬失败（重复主键、`mode="one"` 多行、两张 B1 表同名，以及
-  变体的几种写错：B1 里写 `variant`、同一个变体里一个主键写两次、变体的 `mode` 和默认版
-  不同、变体没有默认版、没声明的变体、`variant_` 套 `variant_`、`esyluban.variants` 里
-  重复的名字、有 `variant_` 文件夹却没声明、只有 en 那一遍校验失败时 `--strict` 和
-  `check.bat` 也要失败），单独放在 `examples/negatives_hard/`，断言方向相反 —— 必须失败，
-  且必须因为那条错误失败。
-- **使用者入口** —— 回归走 `gen.bat` 和右键菜单，不直接调 `Luban.exe`。曾经有
-  一次冒烟测试绕过 `gen.bat`，于是 `gen.bat` 自己根本跑不起来却一路绿灯。右键第一步
-  「列出选中的表」另有一套小语料 `examples/listing_scope/`：B1 默认版加 XML 变体、
-  只在 XML 里定义的老表，断言每个选中范围只列出自己的表。变体也有一套
-  `examples/variants/`：一次导出出 `data/` 和 `data/en/`，各种表的叠加、文字字段用 `ref`
-  引用文本表、每种语言一张文本表的写法、代码只生成一次、两次导出之间各版本各清各的，再走
-  一遍真的右键脚本，断言导的是选中的表和它影响到的版本。这套语料和上面变体的硬失败都由
-  `scripts/authoring/create_variant_cases.py` 生成，改语料先改它。发布包里的示例工程
-  （`templates/`）也按包的布局搭出来导一遍，由 `scripts/authoring/create_template_tables.py`
-  生成，`writing-tables.md` 里讲的就是它的数据。
-- **守卫** —— 见下一节。
+### 新增一条断言
 
-### 怎么新增一条断言
-
-`run_full_tests_example.bat` 里，一项断言长这样：
+`run_full_tests_example.bat` 里，一条断言的写法：
 
 ```bat
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_something.ps1"
@@ -74,78 +51,82 @@ set /a CHECKS+=1
 
 然后把 `EXPECTED_CHECKS` 加一。三条约束：
 
-1. **`.bat` 与 `.ps1` 都必须是纯 ASCII。** cmd 按系统 ANSI 代码页解析 `.bat`；
-   Windows PowerShell 5.1 解析无 BOM 的 `.ps1` 也一样。写中文注释会变乱码，
-   而且可能直接破坏解析 —— 有一次一行中文注释把下一行的 `#include` 吃掉了。
-2. **`( )` 块里一律用 `!VAR!`，不要用百分号。** cmd 在**读取**整个块时就展开
-   百分号，路径里带 `)` 会让块提前闭合，脚本在解析期就死。
-3. **新断言必须反向验证过。** 也就是：故意把它该抓的东西弄坏一次，确认它真的
-   报错、且报的是对的那一条。一个不会失败的断言比没有断言更糟 —— 它让人以为
-   这块有覆盖。
+1. **`.bat` 与 `.ps1` 只用 ASCII 字符。** cmd 按系统的 ANSI 代码页解析 `.bat`，Windows PowerShell 5.1 解析没有 BOM 的 `.ps1` 也一样。中文注释会变成乱码，还可能破坏解析。
+2. **`( )` 块里一律用 `!VAR!`，不用百分号。** cmd 在读入整个块时就展开百分号，路径里的 `)` 会让块提前结束，脚本在解析时就出错。
+3. **新断言要反向验证过。** 故意把要检查的东西弄坏一次，确认断言报错，而且报的是那一条。不会失败的断言比没有断言更糟，会让人以为这里有覆盖。
 
-### 怎么刷新基线
+### 刷新基线
 
 ```bat
 esyluban\scripts\test\refresh_baselines.bat [coverage | xml | code | l10n | all]
 ```
 
-先跑一次回归让产物齐全，再刷新。它用 `robocopy /MIR` 镜像同步，**刷错就永久
-覆盖**，之后的回归从此失去参照 —— 只在确认输出变化符合预期时才刷，刷完看一眼
-`git diff --stat esyluban/baselines` 再提交。
+先运行一次回归，产物齐全了再刷新。刷新用 `robocopy /MIR` 镜像同步，刷错就覆盖了参照。只在确认产物的变化符合预期时才刷新，刷完看一眼 `git diff --stat esyluban/baselines` 再提交。传 `core` 会被拒绝：`core` 一旦覆盖就无法恢复。
 
-传 `core` 会被拒绝，这是有意的：它是上游在未迁移语料上的输出，一旦覆盖就再也
-拿不回来。
+## 守卫
 
-## 改动会被哪些守卫检查
-
-| 守卫 | 它守住什么 |
+| 守卫 | 检查的内容 |
 |---|---|
-| `check_upstream_boundary.ps1` | 对上游的改动面必须与 [`upstream_boundary.txt`](../upstream_boundary.txt) 完全一致 |
-| `check_tool_copies.ps1` | 三份 `gen.bat`/`check.bat` 副本必须一致（发布给用户的是 `templates/` 那份） |
-| `check_doc_facts.ps1` | 文档里可被源码证否的说法：target 数量、右键的实现机制、安装器行为、模板可用性、引用的路径是否存在、提到的报错码是否存在、出错了怎么办里的中英文报错原文、VERSION 与 CHANGELOG 是否一致 |
-| `check_xml_comments.ps1` | 示例里那几份来自上游的 XML 找回来的注释还在、没混进 `<table>` 声明，且 dev 与 release 两份逐字节一致 |
-| `check_gitignore_traps.ps1` | 自有源文件不被 `.gitignore` 静默吞掉 |
+| `check_upstream_boundary.ps1` | 对上游的改动与 `esyluban/upstream_boundary.txt` 完全一致 |
+| `check_tool_copies.ps1` | 三份 `gen.bat`、`check.bat` 的副本一致，发布给用户的是 `templates/` 里的那份 |
+| `check_doc_facts.ps1` | 文档里能被源码证否的说法：target 的数量、右键的实现方式、安装脚本的行为、带 `##type` 的表格例子都写了 `read_schema_from_file`、链接和图片存在、提到的报错码存在、报错速查里的中英文原文与消息一致、`VERSION` 与 CHANGELOG 一致 |
+| `check_xml_comments.ps1` | 示例里来自上游的几份 XML 恢复的注释还在，没有混进 `<table>` 声明，dev 与 release 两份逐字节一致 |
+| `check_gitignore_traps.ps1` | 自己的源文件没有被 `.gitignore` 悄悄忽略 |
 
-**改了上游文件怎么办？** 允许，但要先在 `upstream_boundary.txt` 里写下它和「为什么
-绕不开」，否则回归会拦下。这条约束以前只是 README 里的一句话，而它失效过：长期
-写着「src/ 下有两处修改」，实际是三处 —— 且 README 就在上一行教读者跑命令验证。
+**可以改上游的文件**，但要先在 `upstream_boundary.txt` 里登记这个文件和绕不开的原因，否则回归失败。新增的文件也要登记，守卫看不到没有 `git add` 的文件，登记之前先暂存。
 
 ## 代码风格
 
-- C# 跟随上游的 `.editorconfig`，提交前可跑 `scripts/format.bat`
-- `.bat` / `.ps1` 纯 ASCII，注释用英文
-- `.md` / `.py` / C# 注释用中文
-- 注释写**为什么**，尤其是「为什么不那样做」。这个仓库里最有价值的注释都是这类，
-  比如某个实现方案被否决的原因、某个坑咬过几次
+- C# 跟随上游的 `.editorconfig`，提交前可以运行 `scripts/format.bat`。
+- `.bat` 和 `.ps1` 只用 ASCII，注释用英文。
+- `.md`、`.py` 和 C# 的注释用中文。
+- 注释写原因，尤其是没有采用另一种做法的原因。
+
+## 文档
+
+文档在 `esyluban/docs/`，随发布包整个发布。
+
+- **一份文档对应一类读者和一件事**，写法是教程、操作指南、参考、解释四种之一，不混写。文件名就是那件事。
+- **每个容易出错的地方只写一处**，别处需要时写链接。
+- **能被源码证否的说法由回归检查**，见上面的 `check_doc_facts.ps1`。新写了这类说法，就给守卫加一条检查。
+- **提到报错时写错误码**，比如 `error.data.duplicate_key`。报错的文字随 Windows 的界面语言变化，错误码不变。EsyLuban 自己的报错码以 `esyluban.` 开头。报错的中英文原文集中写在[报错速查](troubleshooting.md)里。
+- **只写现在的行为。** 修复和改动的经过写进 CHANGELOG 和提交信息，不写进文档。
+- **一个东西全文只有一个名字：**
+
+| 用这个词 | 指 |
+|---|---|
+| 导出 | 运行 Luban 生成产物 |
+| 产物 | 导出生成的数据文件和代码文件 |
+| 缺省 | 不写某一项时取的值 |
+| 默认版 | 不在 `variant_` 文件夹里的那一份数据 |
+| 变体 | 同一张表的另一个版本，放在 `variant_<名字>` 文件夹里 |
+| 结构 | Luban 的 bean，几个字段组成的整体 |
+| 多态 | 几种情况各要不同参数的结构 |
+| 导出中止 | 让整次导出失败、不生成文件的错误 |
+| 校验失败 | 校验器不通过，数据照常导出 |
+| 告警 | 日志里的 WARN |
+| 记录标签 | 数据行 A 列里的标签 |
+| 转发脚本 | `menu_entry_*.bat`，装在 `%ProgramData%` 里 |
+| 实现脚本 | `run_luban_context_menu_*.bat`，在项目的 `Tools\Luban\contextmenu\` 里 |
+
+文档里的 Excel 截图用 Excel 把表的区域打印成 PDF 再转成图片，改了例子要重新截图。截图里的表要先能导出。
 
 ## 提交信息
 
 ```
-<类型>: <一句话说清楚什么坏了 / 加了什么>
+<类型>: <一句话说明修好了什么问题或加了什么>
 
-（正文：为什么这么改、怎么验证的）
+（正文：为什么这样改，怎样验证）
 ```
 
-类型用 `feat` / `fix` / `test` / `docs` / `refactor` / `chore` / `ci`。
-标题写**修好了什么问题**，不是**改了什么文件**。
+类型用 `feat`、`fix`、`test`、`docs`、`refactor`、`chore`、`ci`。标题写修好了什么问题，不写改了哪些文件。
 
 ## 更新日志与发版
 
-[CHANGELOG](../../CHANGELOG.md) 按 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 写：
+[CHANGELOG](https://github.com/bryanT4N/EsyLuban/blob/main/CHANGELOG.md) 按 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 写：
 
-- 使用者看得到的改动合进 main 时，在顶部「未发布」一节加一两行：对使用者变了什么；
-  怎么用写文档路径，为什么这么改写在提交说明里。
-- 分组：升级须知（要使用者动手的，有才写，放最前）、新增、变更、修复，需要时加移除、
-  弃用、文档。
-- 发版时把「未发布」改成 `[版本号] - 日期`，上面补一个新的空「未发布」，文件末尾补上
-  比较链接，再改 `esyluban/VERSION`。回归会查 VERSION 与 CHANGELOG 最新的版本号一致。
+- 使用者看得到的改动合进 main 时，在顶部的「未发布」一节加一两行，写对使用者变了什么。用法写文档的路径，原因写在提交信息里。
+- 分组：升级须知（要使用者动手的，有才写，放在最前面）、新增、变更、修复，需要时加移除、弃用、文档。
+- 发版时把「未发布」改成 `[版本号] - 日期`，在上面补一个新的空「未发布」，在文件末尾补上比较链接，再改 `esyluban/VERSION`。回归检查 `VERSION` 与 CHANGELOG 最新的版本号一致。
 
-GitHub 发布页：一两句概括，接着原样贴 CHANGELOG 那一节，最后一行说明两个包的区别。
-不要再写一份更长的说明。
-
-## 文档
-
-文档有自己的规矩，写在 [文档索引](README.md) 末尾。核心一条：
-**能被源码证否的说法，都要由回归守着**。
-
-修复历史写进 [CHANGELOG](../../CHANGELOG.md)，不写进说明书。
+GitHub 的发布页：一两句概括，接着原样贴 CHANGELOG 的那一节，最后一行说明两个包的区别。

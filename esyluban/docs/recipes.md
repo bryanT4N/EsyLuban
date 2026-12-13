@@ -1,19 +1,14 @@
-# 常见需求怎么配
+# 常见配置
 
-**给谁看**：程序员。要把配置流水线搭成项目实际需要的样子。
+本文每一节解决一个常见的需求：改哪个文件，加哪几行，导出的命令，产物在哪里。`luban.conf` 每一项的完整说明见[配置参考](configuration.md)。
 
-这里的每一条都从头走到尾：改哪个文件、加哪几行、导出命令长什么样、产物落在哪。
-只给一种推荐做法。
+## 客户端和服务端要不同的字段
 
----
+同一张道具表，客户端要图标路径，服务端要掉落权重，两边都不要对方的字段。
 
-## 一、客户端和服务端要不同的字段
+### 1. 声明分组
 
-同一张道具表，客户端要图标路径，服务端要掉落权重，两边都不想拿到对方那份。
-
-### 1. 声明有哪些分组
-
-`luban.conf`：
+在 `luban.conf` 里：
 
 ```json
 "groups": [
@@ -22,13 +17,11 @@
 ]
 ```
 
-`default:true` 的含义是：**不标分组的字段属于它**。所以上面这份配置下，
-一个普通字段客户端服务端都能拿到 —— 这正是你想要的缺省行为，
-**绝大多数字段都不该标分组**。
+`default:true` 表示没标分组的字段属于这个分组。按上面的配置，没标分组的字段客户端和服务端都有。多数字段不用标分组。
 
-### 2. 只给需要区分的字段标上
+### 2. 只给要区分的字段标分组
 
-在表里加一行 `##group`，只填要区分的那几列：
+在表里加一行 `##group`，只填要区分的列：
 
 |  | A | B | C | D |
 |---|---|---|---|---|
@@ -37,10 +30,9 @@
 | **4** | `##group` | | `c` | `s` |
 | **5** | | 1001 | `Icons/1001.png` | 50 |
 
-`id` 不标，两边都有；`icon` 只给客户端；`drop_weight` 只给服务端。
+`id` 没标，两边都有。`icon` 只给客户端，`drop_weight` 只给服务端。
 
-多个分组写 `c,s`。整张表只给一边时，标在 B1 上：
-`full_name="item.TbDropRule" & group="s"`。
+一个字段属于几个分组时写 `c,s`。整张表只给一边时，在 B1 写 `group`：`full_name="item.TbDropRule" & group="s"`。
 
 ### 3. 建两个 target
 
@@ -63,153 +55,228 @@ gen.bat -t server -d json -c cs-dotnet-json ^
   -x outputCodeDir=..\..\Server\Config
 ```
 
-### 分组会影响的东西
+右键菜单的配置见[右键菜单](context-menu.md#按-target-分开输出文件夹)。
 
-不只是数据里少几个字段 —— **生成的代码也会跟着变**：客户端的 `Item` 类里根本
-没有 `DropWeight` 这个成员，整张只给服务端的表连类都不生成。误用会编译不过，
-而不是运行时拿到空值。
+### 分组对代码的影响
 
-嵌套结构里的字段同样会被过滤。
+分组也作用于生成的代码：客户端的 `Item` 类里没有 `DropWeight` 成员，只给服务端的表在客户端不生成类。用错时编译不过，不会在运行时拿到空值。结构里的字段同样按分组筛选。
 
-### 一个会让人困惑的报错
+某个 target 导出时报 `error.validator.ref.not_exported`（被引用的表没有导出），通常是分组漏配：A 表引用 B 表，B 表的分组不在这个 target 里。给 B 表加上这个分组，或者给这条引用的字段标上同样的分组。
 
-某个 target 导出时报 **`error.validator.ref.not_exported`**（被引用的表没有导出），通常是分组配漏了：
-A 表引用 B 表，但 B 表的分组不在这个 target 里。要么给 B 表加上对应分组，
-要么把这条引用也标成同样的分组。
+## 按模块把产物分到不同文件夹
 
----
-
-## 二、按模块把产物分到不同目录
-
-产物默认全平铺在 `outputDataDir` 下（`item_tbitem.json`、`skill_tbskill.json`）。
-表多了想按模块分开。
-
-**推荐在表自己的 B1 上写 `output`**，值当作路径用，可以带目录：
+数据的产物缺省都在 `outputDataDir` 的同一层（`item_tbitem.json`、`skill_tbskill.json`）。表多了要按模块分开时，在每张表的 B1 写 `output`，值当作路径使用：
 
 ```
 full_name="item.TbItem" & output="item/TbItem"
 ```
 
-产物落在 `outputDataDir/item/TbItem.json`，生成的代码自动跟着改。
+产物写到 `outputDataDir/item/TbItem.json`，生成的代码随之改变。
 
-**决定权留在表上，加一张表不用动 `luban.conf`** —— 和自包含表定义是同一个思路。
+- 文件夹由每张表自己决定，加一张表不用改 `luban.conf`。
+- `-x client.outputDataDir=...` 不会生效，`-x` 的前缀只认 dataTarget 和 codeTarget 的名字。按 target 分文件夹见[导出格式与输出目录](targets-and-output.md#按-target-分开输出文件夹)。
+- 输出文件夹在导出前被清理，不要指向放着手写代码的文件夹，比如 `Assets/Scripts`。
 
-有两个坑值得先知道，细节见[目标与输出](targets-and-output.md)：
+## 不让测试数据进正式包
 
-- **`-x client.outputDataDir=...` 永远不生效。** `-x` 的前缀只认 dataTarget /
-  codeTarget 的名字，不认 `-t` 那个 target。要按 `-t` 分目录就分几次调用
-  （像上一节那样）。EsyLuban 会对这种写法给 `[dead xargs]` 告警。
-- **输出目录导出前会被清空。** 绝不要指向 `Assets/Scripts` 这类混着手写代码的
-  目录。
+策划把测试道具和正式道具填在同一张表里，正式包里不要测试道具。
 
----
-
-## 三、不让测试数据进正式包
-
-策划想把测试道具和正式道具填在同一张表里，发布时不带上。
-
-**在数据行的 A 列填一个标签**（A 列不是行号，就是干这个用的）：
+在测试数据那一行的 A 列填一个标签，A 列是记录标签：
 
 |  | A | B | C |
 |---|---|---|---|
 | **4** | | 1001 | 铁剑 |
-| **5** | `test` | 9999 | 测试用无敌剑 |
+| **5** | `test` | 9999 | 测试用的剑 |
 
-导出时排掉：
+正式导出时排除这个标签：
 
 ```bat
 gen.bat -t client -d json -e test
 ```
 
-`-e` / `--excludeTag` 排除带该标签的行，`-i` / `--includeTag` 反过来只要带标签的。
-
-两个特殊标签：
-
-| 标签 | 含义 |
+| 参数 | 作用 |
 |---|---|
-| `##` | 永不导出。用来临时停用一行 |
-| `unchecked` | 校验器跳过这一行。批量造的数据引用还没配好时，先压住误报 |
+| `-e`、`--excludeTag` | 导出所有不带这个标签的记录 |
+| `-i`、`--includeTag` | 只导出带这个标签的记录 |
 
----
+两个参数不能同时用。另有两个特殊的标签：`##` 表示这条记录不导出，`unchecked` 表示这条记录跳过所有检查，用于引用还没填好的批量数据。
 
-## 四、把校验接进提交流程
+## 把校验接进提交流程
 
-校验器只有在导表时才跑。想让坏数据进不了仓库，在提交前跑一次**只校验不产出**：
+`ref` 找不到、`path` 文件不存在、`regex` 不匹配这类校验失败时，Luban 记 `ERROR` 日志，退出码仍是 0，导出照常完成。要让校验失败拦住提交，运行 `check.bat`：
 
 ```bat
-gen.bat -t all -f
+Tools\Luban\check.bat -t client
 ```
 
-`-f` / `--forceLoadTableDatas` 强制加载并校验全部数据；不给 `-c` 和 `-d`，
-就不会生成任何东西。
+`check.bat` 读取并检查所有数据，不生成任何文件，带着 `--strict` 运行：有校验失败或导出中止的错误时，打印 `[FAIL] validation failed`，以退出码 1 结束。不带参数时检查 `client`。
 
-**校验失败默认不算失败** —— Luban 记 ERROR 日志但退出码仍是 0。
-要让它拦住提交，必须加：
+在 CI 或提交钩子里用 `gen.bat` 时，要自己加 `-f` 和 `--strict`：
 
 ```bat
 gen.bat -t all -f --strict
 ```
 
-这一条很容易漏。CI 里没加它，等于校验白跑。
+`-f`（`--forceLoadTableDatas`）在不导出数据时也读取并检查所有数据。不加 `--strict` 时，校验失败的退出码是 0，CI 拦不住。
 
----
+用了变体的项目里，`check.bat` 检查默认版和每个变体，有一个不通过就算不通过。
 
-## 五、让配置里的类型直接用引擎既有的类
+## 让配置里的类型直接用引擎已有的类
 
-配置里定义一个 `vector3`，Luban 会生成一个 `vector3` 类。但项目里已经有
-`UnityEngine.Vector3` 了 —— 你不想每次用都转换一次。
+配置里定义了一个 `vector3` 结构，生成的代码里就有一个 `vector3` 类。项目里已经有 `UnityEngine.Vector3`，用的时候不想每次转换。
 
-在类型定义上挂一个 `<mapper>`：
+在结构的定义上加一个 `<mapper>`：
 
 ```xml
 <bean name="vector3" valueType="1" sep=",">
-    <var name="x" type="float" />
-    <var name="y" type="float" />
-    <var name="z" type="float" />
-    <mapper target="client" codeTarget="cs-bin,cs-simple-json">
-        <option name="type" value="UnityEngine.Vector3" />
-        <option name="constructor" value="ExternalTypeUtil.NewVector3" />
-    </mapper>
+	<var name="x" type="float" />
+	<var name="y" type="float" />
+	<var name="z" type="float" />
+	<mapper target="client" codeTarget="cs-bin,cs-simple-json">
+		<option name="type" value="UnityEngine.Vector3" />
+		<option name="constructor" value="ExternalTypeUtil.NewVector3" />
+	</mapper>
 </bean>
 ```
 
-生成的代码里这个字段的类型就直接是 `UnityEngine.Vector3`，**策划那边填法完全不变**。
+生成的代码里，这个字段的类型直接是 `UnityEngine.Vector3`。策划的填法不变。
 
-| option | 什么时候要写 |
+| option | 写法 |
 |---|---|
-| `type` | 总是。目标类型的全名 |
-| `constructor` | **结构体要写，枚举不用**。枚举能直接强转，结构体不行，得给一个转换函数 |
+| `type` | 必填。目标类型的全名 |
+| `constructor` | 结构要写，枚举不用写。枚举能直接转换，结构要一个转换函数 |
 
-### 两个条件都匹配才生效
-
-`target` 和 `codeTarget` 是**与**的关系，任一不匹配就当没写。示例语料里
-`AudioType` 的映射实测如下：
+`target` 和 `codeTarget` 两个条件同时满足时映射才生效，有一个对不上就当作没写，不报错。示例语料里 `AudioType` 的映射：
 
 ```
--t all    -c cs-simple-json  →  (AudioType)                  没映射
+-t all    -c cs-simple-json  →  (AudioType)                  没有映射
 -t client -c cs-simple-json  →  (UnityEngine.AudioType)      映射生效
--t server -c cs-simple-json  →  (AudioType)                  没映射
+-t server -c cs-simple-json  →  (AudioType)                  没有映射
 ```
 
-`server` 那条 mapper 其实存在，但它写的是 `codeTarget="cs-bin,cs-dotnet-json"`，
-与命令行给的 `cs-simple-json` 对不上。**映射没生效不会报错**，只是安静地用回
-自己生成的类型 —— 编译期才会发现类型不对。
+`server` 的那条 mapper 写的是 `codeTarget="cs-bin,cs-dotnet-json"`，与命令行的 `cs-simple-json` 对不上。映射没生效时不报错，生成的代码用回自己的类型，编译时才发现类型不对。一个类型要在几个 target 或 codeTarget 下映射时，写几条 `<mapper>`，或者在一条里用逗号列全。
 
-所以：**一个类型要在几个 target / codeTarget 下都映射，就写几条 `<mapper>`**，
-或者在一条里用逗号列全。
+只有 C# 支持类型映射。
 
-> 目前只有 C# 支持类型映射。
+## 工具生成的数据
 
----
+关卡编辑器导出的关卡、AI 行为树、从后台取得的数值，这类数据由工具直接写成 json 文件更方便。EsyLuban 只从 Excel 文件里找表，所以用一个 xlsx 声明这张表，数据指向 json 文件。
 
-## 六、多语言，玩家在游戏里随时切换
+### 声明表
 
-文本表怎么组织、文字字段怎么写和校验、游戏怎么按语言取文字、配音这类数据怎么按语言分开，
-都在 → **[多语言](localization.md)**。
+建一个 xlsx，A1 写 `##export`，B1 写表名和 `input`，记录的结构定义在同一个文件的 `__beans__` sheet 里，或者由共用的结构定义提供（见下一节）：
 
----
+```
+full_name="level.TbLevel" & input="*levels@level/stages.json"
+```
 
-## 相关
+B1 不写 `read_schema_from_file`。`input` 的路径从数据文件夹算起。
 
-- `luban.conf` 每一项的完整说明 → [配置参考](configuration.md)
-- target 是三个不同的东西、格式怎么配套 → [目标与输出](targets-and-output.md)
+### json 的几种形状
+
+**一个数组，每个元素是一条记录：**
+
+```json
+[ {"id":1, "name":"火球术"},
+  {"id":2, "name":"冰箭"} ]
+```
+
+```
+full_name="skill.TbSkill" & input="*@skill/skills.json"
+```
+
+**一个对象，整个文件是一条记录**，用于 `mode="one"` 的表：
+
+```json
+{ "max_level": 60, "gold_cap": 999999 }
+```
+
+```
+full_name="common.TbGlobalConfig" & mode="one" & input="common/global.json"
+```
+
+**数据在某个字段下面**，用 `@` 指到那一段：
+
+```json
+{ "version": 3, "levels": [ ... ] }
+```
+
+```
+input="*levels@level/stages.json"
+```
+
+几层时用 `.` 逐层写：`*data.levels@level/stages.json`。
+
+开头的 `*` 表示这里是一个数组，每个元素是一条记录。JSON 没有表的概念，从文件里看不出一个数组是一条记录还是几条记录，所以要用 `*` 写明。漏写 `*` 时，整个数组被当成一条记录，导出中止，报 `The requested operation requires an element of type 'Object', but the target element has type 'Array'.`。
+
+### 多态
+
+同一个数组里有不同的子结构时，用 `__type__` 写明子结构的名字：
+
+```json
+[ {"__type__":"Circle", "radius":100},
+  {"__type__":"Rectangle", "width":10, "height":20} ]
+```
+
+每种格式另有自己的键（json 是 `$type`，lua 是 `_type_`），`__type__` 所有格式都认。统一写 `__type__`，以后换数据格式不用改数据。
+
+### 其他格式
+
+数据文件也可以是 yaml、lua、xml、csv，按扩展名识别，写法与 json 相同。
+
+字段里常有逗号、分号时，可以用 tsv（以 tab 分列）。tsv 与 Excel 一样有 `##var`、`##type` 这些行，字段里的逗号、分号不会被分开。表仍然在一个 xlsx 的 B1 里声明，这个 xlsx 只需要 A1、B1 两个单元格：
+
+```
+full_name="item.TbItem" & read_schema_from_file="true" & input="item/items.tsv"
+```
+
+tsv 文件本身不写 `##export` 和 B1。
+
+## 多张表共用的结构与枚举
+
+只在一个文件里用的结构和枚举，写在这个文件的 `__beans__`、`__enums__` sheet 里，见[填写数据](filling-data.md#在表里定义结构和枚举)。几个文件共用的，放在单独的定义文件里，由程序员维护。
+
+### 定义文件
+
+有两种写法，可以同时用：
+
+- **`__beans__.xlsx`、`__enums__.xlsx`**：格式与表内的 `__beans__`、`__enums__` sheet 相同，见[表格式参考](table-format.md#表内的-__beans__-和-__enums__-sheet)。
+- **XML**：
+
+```xml
+<module name="item">
+	<enum name="EQuality">
+		<var name="WHITE" alias="白" value="1" />
+		<var name="GREEN" alias="绿" value="2" />
+	</enum>
+	<bean name="Reward" sep=",">
+		<var name="item_id" type="int" />
+		<var name="count" type="int" />
+	</bean>
+</module>
+```
+
+`<module>` 可以嵌套，形成 `test.login` 这样的模块名。`<bean>` 放在另一个 `<bean>` 里表示继承，也可以用 `parent="其他模块.某结构"` 跨模块继承。XML 的顶层元素有 `<module>`、`<enum>`、`<bean>`、`<table>`、`<refgroup>`、`<constalias>`，`<bean>` 里是 `<var>` 与 `<mapper>`。
+
+### 在 luban.conf 里登记
+
+定义文件写进 `schemaFiles`。路径以 `luban.conf` 所在的文件夹为起点：
+
+```json
+"schemaFiles": [
+  {"fileName":"../../DataTables/Defines",        "type":""},
+  {"fileName":"../../DataTables/__beans__.xlsx", "type":"bean"},
+  {"fileName":"../../DataTables/__enums__.xlsx", "type":"enum"}
+]
+```
+
+- 写文件夹时，读文件夹里的所有文件。
+- `type` 空着时，按文件的内容判断。xlsx 定义文件要写 `bean` 或 `enum`。
+- 列出的路径不存在时导出中止。
+- 不要把数据文件夹写进 `schemaFiles`。表由 `dataDir` 下的 A1、B1 声明，`schemaFiles` 只读列出的定义文件。
+
+名为 `__beans__`、`__enums__`、`__tables__` 的文件不会被当成数据表。`Defines` 文件夹不在跳过之列，在里面放一个 A1 是 `##export` 的 xlsx，这个文件会被当成数据表导出。
+
+## 多语言
+
+文本表怎样组织、文字字段怎样写和检查、游戏怎样按语言取文字、配音这类数据怎样按语言分开，见[多语言](localization.md)。
