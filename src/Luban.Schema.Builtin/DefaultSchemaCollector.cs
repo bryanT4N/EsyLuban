@@ -67,7 +67,14 @@ public class DefaultSchemaCollector : SchemaCollectorBase
             {
                 string fileName = table.InputFiles[0];
                 IBeanSchemaLoader schemaLoader = SchemaManager.Ins.CreateBeanSchemaLoader(beanSchemaLoaderName);
-                string fullPath = $"{GenerationContext.GetInputDataPath()}/{fileName}";
+                // 先拆出 sheet 再拼数据目录：SplitFileAndSheetName 自 v5.2.0 起不再拆
+                // 「目录/sheet@文件」，直接拼会让 sheet@文件 形式的 input 找不到文件。
+                var (file, sheet) = FileUtil.SplitFileAndSheetName(FileUtil.Standardize(fileName));
+                string fullPath = $"{GenerationContext.GetInputDataPath()}/{file}";
+                if (sheet != null)
+                {
+                    fullPath = $"{sheet}@{fullPath}";
+                }
                 RawBean bean = schemaLoader.Load(fullPath, table.ValueType, table);
                 bean.Groups = new List<string>(table.Groups);
                 Add(bean);

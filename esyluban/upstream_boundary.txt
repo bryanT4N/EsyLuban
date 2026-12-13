@@ -17,7 +17,8 @@
 #
 # 跟进上游时把这里换成合进来的那个上游提交，下面的清单就是相对它的改动面。
 # 历史：52184b9（v4.10.2 之后一个提交，fork 起点）→ df34215（v5.1.0，2026-09 合入）
-BASE	df34215d2e22035073d1af83d44e3ac0744dc3b3
+#       → fc1d7ce（v5.2.0，2026-12 合入）
+BASE	fc1d7ce7792393d9928869f610eb3584590c5ac9
 
 # ── 修改上游文件（M）：能不改就不改，每一个都要有绕不开的理由 ──
 #
@@ -34,11 +35,17 @@ BASE	df34215d2e22035073d1af83d44e3ac0744dc3b3
 #                    变体要把 variant_<名字> 里的差异行交给上游 TableDataInfo
 #                    现成的按主键合并。数据加载是一段固定流程，没有扩展点，只能改
 #                    读完每张表的那一行；逻辑都在 VariantFolders.cs。
+# DefaultSchemaCollector.cs
+#                    修上游 v5.2.0 的回归：SplitFileAndSheetName 不再拆
+#                    「目录/sheet@文件」，而这里先拼数据目录再拆，read_schema_from_file
+#                    且 input 为 sheet@文件 的表因此找不到文件。改为先拆后拼，与
+#                    DataLoaderManager 的做法一致。上游修好后这一处可以撤回。
 M	README.md
 M	README_EN.md
 M	src/Luban.Core/CustomBehaviour/CustomBehaviourManager.cs
 M	src/Luban.Core/DataLoader/DataLoaderManager.cs
 M	src/Luban.DataLoader.Builtin/Excel/SheetLoadUtil.cs
+M	src/Luban.Schema.Builtin/DefaultSchemaCollector.cs
 M	src/Luban/Program.cs
 
 # ── 删除上游文件（D）：fork 不该继承上游的发布与赞助管线 ────────
