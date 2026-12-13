@@ -55,13 +55,9 @@
 
 右键菜单里的 **Luban Export (Code)** 由程序员使用，策划只用 **Luban Export (Data)**。
 
-一个窗口弹出并滚动显示日志。导出成功时，日志里有一行以 `[new]` 开头，窗口的最后一行是 `Done.`：
+一个窗口弹出并滚动显示日志。导出成功时，日志里有一行以 `[new]` 开头，日志的最后一行是 `Done.`：
 
-```
-2026/12/13 02:19:32.739|INFO|[new] ../../Generated/Data/skill_tbskill.json
-...
-Done. Paths above are relative to D:\MyGame\Tools\Luban
-```
+<img src="images/export-done.png" alt="导出成功的窗口：倒数几行里有 [new] ../../Generated/Data/skill_tbskill.json，日志的最后一行是 Done. Paths above are relative to D:\MyGame\Tools\Luban，下面提示按任意键继续">
 
 `[new]` 后面是新生成的文件，路径以 `Tools\Luban` 为起点。示例工程里，这个文件在项目根目录下的 `Generated\Data` 里。你的项目放在哪个文件夹由程序员配置。按任意键关闭窗口。
 
@@ -108,33 +104,23 @@ Done. Paths above are relative to D:\MyGame\Tools\Luban
 
 ## 8. 看一次导出出错
 
-把冰箭的 `max_level` 改成 `abc`，存盘，再右键导出。窗口里出现几行 `ERROR`，最后一行是 `Done with errors`：
+把冰箭的 `max_level` 改成 `abc`，存盘，再右键导出。窗口里出现几行 `ERROR`，日志的最后一行以 `Done with errors` 开头：
 
-```
-2026/12/13 02:19:43.689|ERROR|解析失败!
-2026/12/13 02:19:43.689|ERROR|文件:        Sheet1@D:\MyGame\Tools\Luban\../../DataTables\skills.xlsx
-2026/12/13 02:19:43.689|ERROR|错误位置:    Sheet:Sheet1 字段:max_level 位置:[E5] abc
-2026/12/13 02:19:43.689|ERROR|错误:        abc 不是 int 类型值
-2026/12/13 02:19:43.689|ERROR|字段:        {skill.Skill}.max_level
-2026/12/13 02:19:43.689|ERROR|运行失败!!!
-Export failed for target client
-...
-Done with errors: 1 target(s) failed. Paths above are relative to D:\MyGame\Tools\Luban
-```
+<img src="images/export-error.png" alt="导出出错的窗口：ERROR 行依次是 解析失败、文件 skills.xlsx、错误位置 Sheet:Sheet1 字段:max_level 位置:[E5] abc、错误 abc 不是 int 类型值、字段 {skill.Skill}.max_level，下面是 Export failed for target client，最后是 Done with errors: 1 target(s) failed">
 
 - `错误位置` 指出出错的单元格：`skills.xlsx` 的 `Sheet1`，E5 单元格，填的是 `abc`。
 - `错误` 说明原因：`abc` 不是整数。
 - `字段` 一行的 `skill.Skill` 是记录的结构名，由表名 `TbSkill` 去掉 `Tb` 得到。
-- `Export failed for target client` 表示名为 `client` 的一套导出失败了。一个项目可以有几套导出，比如客户端一套、服务端一套，由程序员配置。
+- `Export failed for target client` 表示名为 `client` 的一套导出失败了。一个项目可以有几套导出，比如客户端一套、服务端一套，由程序员配置。下面几行英文提示讲的是另一种错误，这次不用管。
 - 这种错误叫导出中止。导出中止时，这次导出不生成任何文件，别的表也不导出。
 
 导出时会读入 `DataTables` 里所有的表，任何一张表有这种错误，这次导出都会中止。所以 `文件` 一行写的不一定是你右键的那张表。是别人的表时，请负责那张表的人改。
 
 日志的语言随 Windows 的界面语言，英文系统上是英文。每种报错的原因和处理办法见[报错速查](troubleshooting.md)。
 
-把 E5 改回 `3`，存盘，再导出一次，窗口的最后一行又是 `Done.`。
+把 E5 改回 `3`，存盘，再导出一次，日志的最后一行又是 `Done.`。
 
-还有一种错误叫校验失败，比如填的道具编号在道具表里不存在。校验失败时数据照常导出，窗口的最后一行仍是 `Done.`，只在日志里留下 `ERROR` 行。所以导出之后，先看日志里有没有 `ERROR`，再看最后一行。别的表的校验失败也会出现在日志里，`ERROR` 行写着是哪张表的哪条记录。
+还有一种错误叫校验失败，比如填的道具编号在道具表里不存在。校验失败时数据照常导出，日志的最后一行仍是 `Done.`，只在日志里留下 `ERROR` 行。所以导出之后，先看日志里有没有 `ERROR`，再看最后一行。别的表的校验失败也会出现在日志里，`ERROR` 行写着是哪张表的哪条记录。
 
 ## 9. 表结构变了，通知程序员
 
