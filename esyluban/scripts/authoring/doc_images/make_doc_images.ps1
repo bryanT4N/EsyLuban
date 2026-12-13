@@ -160,6 +160,11 @@ try {
         @{ File = 'goods.xlsx';  Sheet = 'Sheet1';    Range = 'A1:F7'; Image = 'comments-and-disabled' }
     )
 
+    # The tutorial's project is the sample plus skills.xlsx. mail.xlsx and
+    # goods.xlsx are only in the images above, and the log line for the
+    # __beans__ sheet in mail.xlsx would wrap.
+    Remove-Item (Join-Path $Project 'DataTables\mail.xlsx'), (Join-Path $Project 'DataTables\goods.xlsx')
+
     # writing-tables.md step 5: a first export, so the log shows [new].
     Remove-Item -Recurse -Force (Join-Path $Project 'Generated')
     Save-ExportWindow 'export-done'
