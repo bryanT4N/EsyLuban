@@ -10,7 +10,7 @@
 
 </div>
 
-EsyLuban is a designer-friendly exporter for game config tables. It is built on [Luban](https://github.com/focus-creative-games/luban), an open-source config table tool, and it exports Excel tables to the data and code that a game loads. A designer who finishes editing a table right-clicks it in Windows File Explorer to export its data, with no command line. Each table keeps its name and export settings in its own cells A1 and B1, so there is no central table list to maintain.
+EsyLuban is a designer-friendly exporter for game config Excel tables, built on [Luban](https://github.com/focus-creative-games/luban). Game designers select Excel files in Windows File Explorer and export them with a right-click. EsyLuban changes how tables are registered. Instead of a central list, each Excel table declares itself in its own cells A1 and B1.
 
 **[Download](https://github.com/bryanT4N/EsyLuban/releases/latest)**
 
