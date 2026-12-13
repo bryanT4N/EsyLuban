@@ -39,6 +39,16 @@ if not exist "%PROJ%" (
   exit /b 1
 )
 
+rem Publish into an empty directory. dotnet publish -o adds and overwrites but
+rem never deletes, so an assembly that an older build needed stays behind, and
+rem make_release.bat packages everything in the directory. Two assemblies that
+rem the current build does not use reached the 0.5.0 and 0.5.1 packages that way.
+if exist "%OUT_DIR%" rmdir /s /q "%OUT_DIR%"
+if exist "%OUT_DIR%" (
+  echo [ERROR] Could not empty !OUT_DIR!. Close whatever is using it and retry.
+  exit /b 1
+)
+
 echo [BUILD] Luban ^(%FLAVOUR%^)  --^>  %OUT_DIR%
 dotnet publish "%PROJ%" -c Release %PUB_ARGS% -o "%OUT_DIR%" --nologo
 if errorlevel 1 (
