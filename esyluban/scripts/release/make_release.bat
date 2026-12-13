@@ -114,6 +114,9 @@ copy /y "%SCRIPT_DIR%RELEASE_README.md" "%STAGE%\README.md" >nul || goto :FAIL
 rem The README sends upgraders to the CHANGELOG for the changes that need
 rem their hands, so it has to be in the package they unzipped.
 copy /y "%REPO_ROOT%\CHANGELOG.md" "%STAGE%\CHANGELOG.md" >nul || goto :FAIL
+rem The runtime is Luban, and its MIT license asks for the license text in
+rem every copy.
+copy /y "%REPO_ROOT%\LICENSE" "%STAGE%\LICENSE" >nul || goto :FAIL
 
 rem Assert what the package contains before zipping it.
 rem

@@ -51,6 +51,7 @@ DataTables/          示例表
   variant_en/        英文版不同的数据
 docs/                完整的文档
 CHANGELOG.md         每个版本的改动，要你动手的改动写在每个版本的「升级须知」里
+LICENSE              许可（MIT）
 ```
 
 `contextmenu` 文件夹每次右键导出都要用到，不能删，删掉后右键报 `Export script not found`。
