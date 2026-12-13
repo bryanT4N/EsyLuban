@@ -118,6 +118,42 @@ rem The runtime is Luban, and its MIT license asks for the license text in
 rem every copy.
 copy /y "%REPO_ROOT%\LICENSE" "%STAGE%\LICENSE" >nul || goto :FAIL
 
+rem The runtime also carries third-party libraries, and their licenses ask the
+rem same. THIRD-PARTY-NOTICES.txt has one entry per NuGet package, headed by
+rem the package name and version that Luban.deps.json lists. Check that the two
+rem agree in both directions: a dependency that upstream adds, bumps or drops
+rem stops the package here until its entry and license text are updated.
+powershell -NoProfile -Command ^
+  "$deps = Get-Content -Raw '%RUNTIME_DIR%\Luban.deps.json' | ConvertFrom-Json;" ^
+  "$shipped = @($deps.libraries.PSObject.Properties | Where-Object { $_.Value.type -eq 'package' } | ForEach-Object { $_.Name.Replace('/', ' ') });" ^
+  "$notices = [IO.File]::ReadAllText('%SCRIPT_DIR%THIRD-PARTY-NOTICES.txt');" ^
+  "$listed = @([regex]::Matches($notices, '(?m)^={80}\r?\n(\S+ \S+)\r?\n') | ForEach-Object { $_.Groups[1].Value });" ^
+  "$missing = @($shipped | Where-Object { $listed -notcontains $_ });" ^
+  "$extra = @($listed | Where-Object { $shipped -notcontains $_ });" ^
+  "if ($missing) { Write-Host ('[FAIL] shipped but not in THIRD-PARTY-NOTICES.txt: ' + ($missing -join ', ')) }" ^
+  "if ($extra) { Write-Host ('[FAIL] in THIRD-PARTY-NOTICES.txt but not shipped: ' + ($extra -join ', ')) }" ^
+  "if ($missing -or $extra) { exit 1 }"
+if errorlevel 1 goto :FAIL
+copy /y "%SCRIPT_DIR%THIRD-PARTY-NOTICES.txt" "%STAGE%\THIRD-PARTY-NOTICES.txt" >nul || goto :FAIL
+
+rem The standalone package carries the .NET runtime as well. Its license and
+rem third-party notices come with the runtime pack the build used, so take them
+rem from there and append them to the package's copy of the notices.
+if /i not "%PKG_SUFFIX%"=="-standalone" goto :NOTICES_DONE
+powershell -NoProfile -Command ^
+  "$rc = Get-Content -Raw '%RUNTIME_DIR%\Luban.runtimeconfig.json' | ConvertFrom-Json;" ^
+  "$fw = @($rc.runtimeOptions.includedFrameworks | Where-Object { $_.name -eq 'Microsoft.NETCore.App' })[0];" ^
+  "$cache = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget\packages' };" ^
+  "$pack = Join-Path $cache ('microsoft.netcore.app.runtime.win-x64\' + $fw.version);" ^
+  "$license = Join-Path $pack 'LICENSE.TXT'; $third = Join-Path $pack 'THIRD-PARTY-NOTICES.TXT';" ^
+  "if (-not $fw -or -not (Test-Path $license) -or -not (Test-Path $third)) { Write-Host ('[FAIL] .NET runtime notices not found in ' + $pack); exit 1 }" ^
+  "$nl = [Environment]::NewLine; $rule = '=' * 80;" ^
+  "$text = $nl + $rule + $nl + '.NET runtime (Microsoft.NETCore.App ' + $fw.version + ')' + $nl + 'https://github.com/dotnet/dotnet' + $nl + $rule + $nl + $nl;" ^
+  "$text += [IO.File]::ReadAllText($license).TrimEnd() + $nl + $nl + [IO.File]::ReadAllText($third).TrimEnd() + $nl;" ^
+  "[IO.File]::AppendAllText('%STAGE%\THIRD-PARTY-NOTICES.txt', $text, (New-Object Text.UTF8Encoding $false))"
+if errorlevel 1 goto :FAIL
+:NOTICES_DONE
+
 rem Assert what the package contains before zipping it.
 rem
 rem The docs directory is copied wholesale, which is what keeps the release and

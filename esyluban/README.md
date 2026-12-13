@@ -19,7 +19,7 @@ esyluban/
 ├─ scripts/
 │  ├─ build.bat             从 ../src 构建运行时
 │  ├─ test/                 回归测试、守卫、刷新基线
-│  ├─ release/              打包脚本与发布包里的 README
+│  ├─ release/              打包脚本，发布包里的 README 与第三方许可声明
 │  ├─ contextmenu/          右键菜单的安装、卸载、转发与实现脚本
 │  └─ authoring/            生成测试表、示例表与文档截图的脚本
 ├─ templates/             发布包里的 luban.conf、gen.bat、check.bat 与示例表
@@ -42,6 +42,8 @@ esyluban/
 |---|---|
 | `README.md` | `esyluban/scripts/release/RELEASE_README.md` |
 | `CHANGELOG.md` | 仓库根目录的 `CHANGELOG.md` |
+| `LICENSE` | 仓库根目录的 `LICENSE` |
+| `THIRD-PARTY-NOTICES.txt` | `esyluban/scripts/release/THIRD-PARTY-NOTICES.txt`。standalone 包在后面接上 .NET 运行时的许可与第三方声明，取自构建用的运行时包 |
 | `docs/` | `docs/` |
 | `Tools/Luban/runtime/` | `runtime/` 或 `runtime-sc/` |
 | `Tools/Luban/contextmenu/` | `scripts/contextmenu/` |

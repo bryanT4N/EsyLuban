@@ -8,6 +8,7 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 ### 修复
 
+- 发布包里没有第三方组件的许可声明。现在随包附上 `THIRD-PARTY-NOTICES.txt`，写明 runtime 里每个第三方库的版本、源码地址和许可原文。standalone 包里还附上 .NET 运行时的许可与第三方声明。
 - 发布包的 runtime 里带着 `MessagePack.Annotations.dll` 和 `Microsoft.NET.StringTools.dll` 两个用不到的文件，是以前的构建留下的。构建脚本改为先清空输出文件夹，这两个文件不再进包。
 
 ## [0.5.1+luban5.2.0] - 2026-12-13
