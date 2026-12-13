@@ -6,6 +6,12 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 ## [未发布]
 
+暂无。
+
+## [0.5.2+luban5.2.0] - 2026-12-13
+
+工具的功能与 0.5.1 相同，这一版只改了发布包附带的文件。
+
 ### 变更
 
 - `LICENSE` 在上游 Luban 的版权行下加上 EsyLuban 所做改动的版权声明，许可仍是 MIT。
@@ -193,7 +199,8 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 首个公开版本之前的开发历史不列在这里，`git log` 里每条提交都写了什么坏了、为什么。
 
-[未发布]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.1%2Bluban5.2.0...HEAD
+[未发布]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.2%2Bluban5.2.0...HEAD
+[0.5.2+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.1%2Bluban5.2.0...v0.5.2%2Bluban5.2.0
 [0.5.1+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.0%2Bluban5.2.0...v0.5.1%2Bluban5.2.0
 [0.5.0+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.4.2%2Bluban5.1.0...v0.5.0%2Bluban5.2.0
 [0.4.2+luban5.1.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.4.1%2Bluban5.1.0...v0.4.2%2Bluban5.1.0
