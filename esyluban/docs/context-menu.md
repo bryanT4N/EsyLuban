@@ -12,6 +12,8 @@
 Tools\Luban\contextmenu\install_luban_context_menu.bat
 ```
 
+窗口里显示 `Context menus installed` 即装好。没有以管理员身份运行时，安装脚本报错退出，不做任何改动。
+
 右键菜单里出现两项：
 
 - **Luban Export (Data)**：导出所选范围里的表的数据。

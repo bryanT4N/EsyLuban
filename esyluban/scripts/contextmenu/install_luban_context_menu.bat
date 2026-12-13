@@ -11,6 +11,17 @@ rem
 rem   install_luban_context_menu.bat            -> "Luban Export (Data)"
 rem   install_luban_context_menu.bat MyGame     -> "Luban Export (Data) - MyGame"
 
+rem The menu goes into HKLM and the forwarders into %ProgramData%, and both need
+rem administrator rights. Check first, so a run without them stops before it
+rem changes anything. fltmc succeeds only with administrator rights.
+fltmc >nul 2>&1
+if errorlevel 1 (
+  echo [ERROR] Administrator rights required. Right-click this file and choose
+  echo         "Run as administrator".
+  pause
+  exit /b 1
+)
+
 set SCRIPT_DIR=%~dp0
 set ROOT_DIR=%SCRIPT_DIR%..\..
 set SUITE=%~1
@@ -49,27 +60,23 @@ if not exist "%GLOBAL_DIR%" (
 )
 if not exist "%SOURCE_DATA%" (
   echo Missing source script: !SOURCE_DATA!
-  echo If nothing happens, run as Administrator.
   pause
   exit /b 1
 )
 if not exist "%SOURCE_CODE%" (
   echo Missing source script: !SOURCE_CODE!
-  echo If nothing happens, run as Administrator.
   pause
   exit /b 1
 )
 copy /Y "%SOURCE_DATA%" "%SCRIPT_DATA%" >nul
 if %errorlevel% neq 0 (
   echo Failed to copy: !SCRIPT_DATA!
-  echo If nothing happens, run as Administrator.
   pause
   exit /b 1
 )
 copy /Y "%SOURCE_CODE%" "%SCRIPT_CODE%" >nul
 if %errorlevel% neq 0 (
   echo Failed to copy: !SCRIPT_CODE!
-  echo If nothing happens, run as Administrator.
   pause
   exit /b 1
 )
@@ -90,20 +97,29 @@ reg delete "HKLM\Software\Classes\*\shell\%MENU_NAME_DATA%" /f >nul 2>nul
 reg delete "HKLM\Software\Classes\Directory\shell\%MENU_NAME_CODE%" /f >nul 2>nul
 reg delete "HKLM\Software\Classes\*\shell\%MENU_NAME_CODE%" /f >nul 2>nul
 
-reg add "HKLM\Software\Classes\Directory\shell\%MENU_NAME_DATA%" /ve /d "%MENU_LABEL_DATA%" /f >nul
-reg add "HKLM\Software\Classes\Directory\shell\%MENU_NAME_DATA%\command" /ve /d %RUN_CMD_DATA% /f >nul
-reg add "HKLM\Software\Classes\*\shell\%MENU_NAME_DATA%" /ve /d "%MENU_LABEL_DATA%" /f >nul
-reg add "HKLM\Software\Classes\*\shell\%MENU_NAME_DATA%\command" /ve /d %RUN_CMD_DATA% /f >nul
-reg add "HKLM\Software\Classes\Directory\Background\shell\%MENU_NAME_DATA%" /ve /d "%MENU_LABEL_DATA%" /f >nul
-reg add "HKLM\Software\Classes\Directory\Background\shell\%MENU_NAME_DATA%\command" /ve /d %RUN_CMD_DATA_BG% /f >nul
+rem reg prints its own error. Collect the failures so the closing message says
+rem whether the menu is really there.
+set REG_FAILED=
+reg add "HKLM\Software\Classes\Directory\shell\%MENU_NAME_DATA%" /ve /d "%MENU_LABEL_DATA%" /f >nul || set REG_FAILED=1
+reg add "HKLM\Software\Classes\Directory\shell\%MENU_NAME_DATA%\command" /ve /d %RUN_CMD_DATA% /f >nul || set REG_FAILED=1
+reg add "HKLM\Software\Classes\*\shell\%MENU_NAME_DATA%" /ve /d "%MENU_LABEL_DATA%" /f >nul || set REG_FAILED=1
+reg add "HKLM\Software\Classes\*\shell\%MENU_NAME_DATA%\command" /ve /d %RUN_CMD_DATA% /f >nul || set REG_FAILED=1
+reg add "HKLM\Software\Classes\Directory\Background\shell\%MENU_NAME_DATA%" /ve /d "%MENU_LABEL_DATA%" /f >nul || set REG_FAILED=1
+reg add "HKLM\Software\Classes\Directory\Background\shell\%MENU_NAME_DATA%\command" /ve /d %RUN_CMD_DATA_BG% /f >nul || set REG_FAILED=1
 
-reg add "HKLM\Software\Classes\Directory\shell\%MENU_NAME_CODE%" /ve /d "%MENU_LABEL_CODE%" /f >nul
-reg add "HKLM\Software\Classes\Directory\shell\%MENU_NAME_CODE%\command" /ve /d %RUN_CMD_CODE% /f >nul
-reg add "HKLM\Software\Classes\*\shell\%MENU_NAME_CODE%" /ve /d "%MENU_LABEL_CODE%" /f >nul
-reg add "HKLM\Software\Classes\*\shell\%MENU_NAME_CODE%\command" /ve /d %RUN_CMD_CODE% /f >nul
-reg add "HKLM\Software\Classes\Directory\Background\shell\%MENU_NAME_CODE%" /ve /d "%MENU_LABEL_CODE%" /f >nul
-reg add "HKLM\Software\Classes\Directory\Background\shell\%MENU_NAME_CODE%\command" /ve /d %RUN_CMD_CODE_BG% /f >nul
+reg add "HKLM\Software\Classes\Directory\shell\%MENU_NAME_CODE%" /ve /d "%MENU_LABEL_CODE%" /f >nul || set REG_FAILED=1
+reg add "HKLM\Software\Classes\Directory\shell\%MENU_NAME_CODE%\command" /ve /d %RUN_CMD_CODE% /f >nul || set REG_FAILED=1
+reg add "HKLM\Software\Classes\*\shell\%MENU_NAME_CODE%" /ve /d "%MENU_LABEL_CODE%" /f >nul || set REG_FAILED=1
+reg add "HKLM\Software\Classes\*\shell\%MENU_NAME_CODE%\command" /ve /d %RUN_CMD_CODE% /f >nul || set REG_FAILED=1
+reg add "HKLM\Software\Classes\Directory\Background\shell\%MENU_NAME_CODE%" /ve /d "%MENU_LABEL_CODE%" /f >nul || set REG_FAILED=1
+reg add "HKLM\Software\Classes\Directory\Background\shell\%MENU_NAME_CODE%\command" /ve /d %RUN_CMD_CODE_BG% /f >nul || set REG_FAILED=1
 
-echo Context menus installed (global). (HKLM)
-echo If nothing happens, run as Administrator.
+if defined REG_FAILED (
+  echo.
+  echo [ERROR] Some menu entries could not be written to the registry. The reason
+  echo         is printed above.
+  pause
+  exit /b 1
+)
+echo Context menus installed: %MENU_LABEL_DATA%, %MENU_LABEL_CODE%
 pause
