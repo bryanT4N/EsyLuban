@@ -172,7 +172,7 @@ rem assertions in the file -- a few failure-only paths (an export returning
 rem non-zero, the negatives corpus missing) contribute nothing when everything
 rem passes, which is the state this number is pinned to. Add or remove a check
 rem and this number must move with it; the run reports INCONCLUSIVE until it does.
-set EXPECTED_CHECKS=23
+set EXPECTED_CHECKS=24
 set DEADX_LOG=%EXAMPLE_ROOT%\TestOutputs\dead_xargs.log
 set DEADX_OUT=%EXAMPLE_ROOT%\TestOutputs\dead_xargs_out
 
@@ -567,6 +567,47 @@ if !VCLICK_FAILED! gtr 0 (
   set /a FAILED+=1
 ) else (
   echo [OK]   variants right-click: selection and the versions it affects, nothing more
+  set /a CHECKS+=1
+)
+
+rem The data menu adds a hint about contextMenu.data.targets after one error
+rem only: "a referenced table was not exported", which is what a target whose
+rem groups leave out the selected tables runs into. Every other failure is
+rem explained by its own log. The hint used to follow every failure, so a typo
+rem in a cell came with advice about targets. examples\variants\TargetMismatch
+rem lists three targets for the menu: all, which exports; server, whose group
+rem holds none of the tables; and nosuch, which does not exist. The hint must
+rem appear once, right after server's failure.
+set HINT_FAILED=0
+set "HINT_LOG=!VAR_ROOT!\TestOutputs\target_mismatch.log"
+call "%~dp0..\contextmenu\run_luban_context_menu_data.bat" "!VAR_ROOT!\DataTables\drop" "!VAR_ROOT!\TargetMismatch\Tools\Luban" > "!HINT_LOG!" 2>&1
+if not errorlevel 1 (
+  echo        [target hint] the menu exited 0 with two failing targets; see !HINT_LOG!
+  set /a HINT_FAILED+=1
+)
+findstr /l /c:"Export failed for target nosuch" "!HINT_LOG!" >nul
+if errorlevel 1 (
+  echo        [target hint] the nonexistent target did not fail; see !HINT_LOG!
+  set /a HINT_FAILED+=1
+)
+set HINT_COUNT=0
+set HINT_AT=0
+set SERVER_AT=0
+for /f %%N in ('findstr /l /c:"leave out a table that the selected tables reference" "!HINT_LOG!" ^| find /c /v ""') do set HINT_COUNT=%%N
+for /f "delims=:" %%N in ('findstr /n /l /c:"leave out a table that the selected tables reference" "!HINT_LOG!"') do set HINT_AT=%%N
+for /f "delims=:" %%N in ('findstr /n /l /c:"Export failed for target server" "!HINT_LOG!"') do set /a SERVER_AT=%%N+1
+if not "!HINT_COUNT!"=="1" (
+  echo        [target hint] the hint appeared !HINT_COUNT! times instead of once; see !HINT_LOG!
+  set /a HINT_FAILED+=1
+) else if not "!HINT_AT!"=="!SERVER_AT!" (
+  echo        [target hint] the hint does not follow server's failure; see !HINT_LOG!
+  set /a HINT_FAILED+=1
+)
+if !HINT_FAILED! gtr 0 (
+  echo [FAIL] data menu hint: !HINT_FAILED! case^(s^) wrong
+  set /a FAILED+=1
+) else (
+  echo [OK]   data menu hint: once, after the target whose groups leave out the selection
   set /a CHECKS+=1
 )
 

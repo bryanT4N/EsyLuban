@@ -6,6 +6,8 @@ examples/variants/         one project with esyluban.variants=en: map / singleto
                            fields ref by key, and a table no overlay touches.
                            PerLanguageText/ (per_language_text.conf) keeps one text table
                            per language instead, the English one in variant_en.
+                           TargetMismatch/ is a second Tools/Luban on the same tables whose
+                           right-click menu lists targets the tables do not fit.
 examples/negatives_hard/   the variant cases of the must-fail corpus, one data folder and
                            one conf each (the other cases there are not touched).
 
@@ -67,12 +69,12 @@ def b1(full_name, extra=""):
     return meta + (f" & {extra}" if extra else "")
 
 
-def conf(path, data_dir, xargs, context_menu=None):
+def conf(path, data_dir, xargs, context_menu=None, extra_groups=(), extra_targets=()):
     content = {
-        "groups": [{"names": ["c"], "default": True}],
+        "groups": [{"names": ["c"], "default": True}, *extra_groups],
         "schemaFiles": [],
         "dataDir": data_dir,
-        "targets": [{"name": "all", "manager": "Tables", "groups": ["c"], "topModule": "cfg"}],
+        "targets": [{"name": "all", "manager": "Tables", "groups": ["c"], "topModule": "cfg"}, *extra_targets],
         "xargs": xargs,
     }
     if context_menu:
@@ -141,6 +143,21 @@ def per_language_text():
     ])
 
 
+def target_mismatch():
+    """The right-click menu exports for all, which fits; for server, whose group s holds
+    none of the tables, so a referenced table is not exported; and for nosuch, which
+    does not exist. Only server's failure gets the hint about contextMenu.data.targets."""
+    root = EXAMPLES / "variants"
+    out = "../../../TestOutputs/target_mismatch"
+    conf(root / "TargetMismatch/Tools/Luban/luban.conf", "../../../DataTables", [
+        f"outputDataDir={out}/data",
+        "esyluban.variants=en",
+    ], {"data": {"targets": ["all", "server", "nosuch"], "dataTarget": "json",
+                 "outputDataDir": {"all": f"{out}/all", "server": f"{out}/server"}}},
+         extra_groups=[{"names": ["s"]}],
+         extra_targets=[{"name": "server", "manager": "Tables", "groups": ["s"], "topModule": "cfg"}])
+
+
 def negative(name, files, variants="en"):
     root = EXAMPLES / "negatives_hard"
     OWNED_DIRS.append(root / "DataTables" / name)
@@ -178,6 +195,7 @@ def negatives():
 if __name__ == "__main__":
     variants_corpus()
     per_language_text()
+    target_mismatch()
     negatives()
     prune_stale()
     print("ok")

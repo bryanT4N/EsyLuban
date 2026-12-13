@@ -197,10 +197,7 @@ for %%t in (%DATA_TARGETS%) do (
   "!LUBAN_EXE!" --conf "!CONF_FILE!" -t %%t -d !DATA_FORMAT! !OUT_ARG! -x cleanUpOutputDir=0 -x outputSaver.!DATA_FORMAT!.cleanUpOutputDir=0 !OUTPUT_TABLE_ARGS! !EXTRA_ARGS!
   if errorlevel 1 (
     echo Export failed for target %%t
-    echo   If the log above says a referenced table "was not exported", this
-    echo   target's groups exclude the tables you selected, so exporting them
-    echo   for it is not a meaningful operation. List only the targets that
-    echo   actually contain your tables in contextMenu.data.targets.
+    call :ExplainFailure %%t
     set /a EXPORT_FAILED+=1
   ) else (
     if defined TARGET_OUT (
@@ -221,3 +218,25 @@ if not "!EXPORT_FAILED!"=="0" (
 echo Done. Paths above are relative to %LUBAN_DIR%
 if not defined LUBAN_NO_PAUSE pause
 endlocal
+exit /b 0
+
+:ExplainFailure
+rem %1 = the target that failed. Its log is already on screen. One error also
+rem gets a hint: "a referenced table was not exported". From this menu it
+rem mostly means the target's groups leave out the selected tables, which is a
+rem menu setting rather than a problem in the table. The log text follows the
+rem display language, so check the error code instead: run the same export
+rem again with --errorFormat json, which writes a report with the code to
+rem stderr. The second run stops at the same error.
+setlocal
+set "EF_LOG=%TEMP%\luban_error_%RANDOM%%RANDOM%.json"
+"!LUBAN_EXE!" --conf "!CONF_FILE!" -t %1 -d !DATA_FORMAT! !OUT_ARG! -x cleanUpOutputDir=0 -x outputSaver.!DATA_FORMAT!.cleanUpOutputDir=0 !OUTPUT_TABLE_ARGS! !EXTRA_ARGS! --errorFormat json >nul 2>"!EF_LOG!"
+findstr /l /c:"error.validator.ref.not_exported" "!EF_LOG!" >nul
+if not errorlevel 1 (
+  echo   This target's groups leave out a table that the selected tables reference.
+  echo   If the groups leave out the selected tables too, list only the targets
+  echo   that contain them in contextMenu.data.targets.
+)
+del /q "!EF_LOG!" 2>nul
+endlocal
+exit /b 0
