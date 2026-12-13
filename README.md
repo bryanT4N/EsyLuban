@@ -33,7 +33,7 @@ EsyLuban 是一个基于 [Luban](https://github.com/focus-creative-games/luban) 
 
 1. 下载一个包，解压到任意文件夹。
 2. 以管理员身份运行解压出来的 `Tools\Luban\contextmenu\install_luban_context_menu.bat`，装上右键菜单。一台电脑装一次，这台电脑上的所有项目共用。菜单写在注册表里，卸载时以管理员身份运行同一文件夹里的 `uninstall_luban_context_menu.bat`。
-3. 右键解压出来的 `DataTables\items.xlsx`，选 **Luban Export (Data)**。Windows 11 上先点「显示更多选项」。窗口的最后一行是 `Done.`，`Generated\Data\` 下多了这张表的数据 `demo_tbitem.json`。
+3. 右键解压出来的 `DataTables\items.xlsx`，选 **Luban Export (Data)**。Windows 11 上先点「显示更多选项」，或者[换回完整的右键菜单](esyluban/docs/context-menu.md#在-windows-11-上换回完整的右键菜单)。窗口的最后一行是 `Done.`，`Generated\Data\` 下多了这张表的数据 `demo_tbitem.json`。
 4. 照[接入项目](esyluban/docs/setup.md)把 `Tools` 和 `DataTables` 拷进你的游戏项目，在 `luban.conf` 里改好数据和代码的输出目录。
 5. 让策划照[写第一张表](esyluban/docs/writing-tables.md)开始写表。
 

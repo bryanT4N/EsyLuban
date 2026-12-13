@@ -116,7 +116,7 @@ gen.bat -t client -d json --strict    exit=1
 
 | 现象 | 原因与处理 |
 |---|---|
-| 右键菜单里没有这两项 | 安装脚本没有以管理员身份运行。Windows 11 上还要先点「显示更多选项」 |
+| 右键菜单里没有这两项 | 安装脚本没有以管理员身份运行。Windows 11 上还要先点「显示更多选项」，或者[换回完整的右键菜单](context-menu.md#在-windows-11-上换回完整的右键菜单) |
 | `Luban runtime not found` | `runtime` 文件夹没有和 `luban.conf` 放在一起。发布包解压后，两者都在 `Tools/Luban/` 下 |
 | `Tools\Luban\luban.conf not found within 5 levels above` | 右键的位置与 `Tools/Luban/` 之间隔了超过 5 层文件夹，或者项目没有按推荐的布局摆放 |
 | `Export script not found` | `Tools\Luban\contextmenu\` 被删了。注册表指向的只是转发脚本，导出由这个文件夹里的实现脚本完成，这个文件夹不能删 |

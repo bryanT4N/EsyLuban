@@ -33,7 +33,7 @@ EsyLuban runs on Windows only. The [releases page](https://github.com/bryanT4N/E
 
 1. Download a package and unzip it to any folder.
 2. Run `Tools\Luban\contextmenu\install_luban_context_menu.bat` from the unzipped folder as administrator. It installs the right-click menu once for the machine, and every project on the machine shares it. The menu lives in the registry. To remove it, run `uninstall_luban_context_menu.bat` from the same folder as administrator.
-3. Right-click `DataTables\items.xlsx` in the unzipped folder and choose **Luban Export (Data)**. On Windows 11, click **Show more options** first. The last line in the window is `Done.`, and `Generated\Data\` now holds the table's data, `demo_tbitem.json`.
+3. Right-click `DataTables\items.xlsx` in the unzipped folder and choose **Luban Export (Data)**. On Windows 11, click **Show more options** first, or [switch back to the full menu](esyluban/docs/context-menu.md#在-windows-11-上换回完整的右键菜单). The last line in the window is `Done.`, and `Generated\Data\` now holds the table's data, `demo_tbitem.json`.
 4. Follow [Set up your project](esyluban/docs/setup.md) to copy `Tools` and `DataTables` into your game project and set the data and code output folders in `luban.conf`.
 5. Point designers to [Writing your first table](esyluban/docs/writing-tables.md).
 

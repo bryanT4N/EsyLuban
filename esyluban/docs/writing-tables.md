@@ -5,7 +5,7 @@
 ## 开始之前
 
 - **项目已经接入 EsyLuban。** 项目根目录下有 `DataTables` 和 `Tools\Luban` 两个文件夹。还没有接入时，下载[发布包](https://github.com/bryanT4N/EsyLuban/releases)并解压。解压出来的文件夹是一个示例工程，布局与接入后的项目相同，可以在里面练习。
-- **电脑上装好了右键菜单。** 在任意文件上右键，菜单里有 **Luban Export (Data)** 即为装好。Windows 11 要先点「显示更多选项」才能看到这一项。没有这一项时，请程序员按[右键菜单](context-menu.md)安装。
+- **电脑上装好了右键菜单。** 在任意文件上右键，菜单里有 **Luban Export (Data)** 即为装好。Windows 11 要先点「显示更多选项」才能看到这一项，也可以[换回完整的右键菜单](context-menu.md#在-windows-11-上换回完整的右键菜单)。没有这一项时，请程序员按[右键菜单](context-menu.md)安装。
 
 ## 1. 新建文件
 

@@ -17,7 +17,7 @@ Tools\Luban\contextmenu\install_luban_context_menu.bat
 - **Luban Export (Data)**：导出所选范围里的表的数据。
 - **Luban Export (Code)**：为 `code.targets` 里每个 target 的所有表生成代码。右键哪张表、哪个文件夹，结果都一样，`Tables.cs` 总是列出所有的表。内容没有变化的文件不重写。
 
-在 Windows 11 上，这两项在「显示更多选项」里。
+在 Windows 11 上，这两项在「显示更多选项」里。建议换回完整的右键菜单，见下面[在 Windows 11 上换回完整的右键菜单](#在-windows-11-上换回完整的右键菜单)。
 
 安装写入的是 HKLM，一台电脑装一次，这台电脑上的所有项目共用这两项菜单。右键时，菜单从右键的位置向上最多 5 层查找 `Tools\Luban\luban.conf`，用找到的那个项目的配置和工具。所以几个项目可以共用一套菜单，各用各的配置。
 
@@ -31,6 +31,24 @@ Tools\Luban\contextmenu\install_luban_context_menu.bat
 | `HKLM\Software\Classes\Directory\shell\<菜单名>` | 文件夹 |
 | `HKLM\Software\Classes\Directory\Background\shell\<菜单名>` | 文件夹里的空白处 |
 | `HKLM\Software\Classes\*\shell\<菜单名>` | 单个文件，比如一个 xlsx |
+
+### 在 Windows 11 上换回完整的右键菜单
+
+Windows 11 的右键菜单不显示通过注册表添加的菜单项，**Luban Export (Data)** 和 **Luban Export (Code)** 要先点「显示更多选项」才能看到。换回 Windows 10 样式的完整右键菜单后，这两项直接出现在右键菜单里。
+
+在命令行里运行：
+
+```
+reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve
+```
+
+然后注销再登录，或者在任务管理器里重新启动「Windows 资源管理器」。这项设置只影响当前用户，不需要管理员权限，每个要用右键菜单的人在自己的电脑上运行一次。
+
+改回 Windows 11 的右键菜单：
+
+```
+reg delete "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" /f
+```
 
 ## 卸载
 
