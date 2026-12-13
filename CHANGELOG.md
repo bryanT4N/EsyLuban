@@ -6,6 +6,10 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 ## [未发布]
 
+### 变更
+
+- `LICENSE` 在上游 Luban 的版权行下加上 EsyLuban 所做改动的版权声明，许可仍是 MIT。
+
 ### 修复
 
 - 发布包里没有第三方组件的许可声明。现在随包附上 `THIRD-PARTY-NOTICES.txt`，写明 runtime 里每个第三方库的版本、源码地址和许可原文。standalone 包里还附上 .NET 运行时的许可与第三方声明。

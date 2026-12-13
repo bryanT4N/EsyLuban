@@ -94,4 +94,4 @@ The [documentation index](esyluban/docs/README.md) lists the rest.
 
 ## License
 
-[MIT](LICENSE). Upstream Luban is copyright Code Philosophy Technology Ltd.
+[MIT](LICENSE). Upstream Luban is copyright Code Philosophy Technology Ltd. EsyLuban's changes are copyright bryanT4N. The release packages also contain third-party components under their own licenses, listed in [THIRD-PARTY-NOTICES.txt](esyluban/scripts/release/THIRD-PARTY-NOTICES.txt).

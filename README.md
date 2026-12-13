@@ -92,4 +92,4 @@ EsyLuban 是一个基于 [Luban](https://github.com/focus-creative-games/luban) 
 
 ## 许可
 
-[MIT](LICENSE)。上游 Luban 的版权归 Code Philosophy Technology Ltd. 所有。
+[MIT](LICENSE)。上游 Luban 的版权归 Code Philosophy Technology Ltd. 所有，EsyLuban 所做改动的版权归 bryanT4N 所有。发布包里的第三方组件各有许可，见 [THIRD-PARTY-NOTICES.txt](esyluban/scripts/release/THIRD-PARTY-NOTICES.txt)。

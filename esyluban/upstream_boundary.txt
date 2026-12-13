@@ -41,6 +41,8 @@ BASE	34289b18d12bdc49a8f036334deeee19a593b2c5
 #                    read_schema_from_file 且 input 为 sheet@文件 的表找不到文件，后一处让
 #                    luban.conf 里写成 sheet@文件 的 schemaFiles 找不到文件。都改为先拆后拼，
 #                    与 DataLoaderManager 的做法一致。上游修好后这两处可以撤回。
+# LICENSE            在上游的版权行下加一行 EsyLuban 改动的版权声明，许可仍是 MIT。
+M	LICENSE
 M	README.md
 M	README_EN.md
 M	src/Luban.Core/CustomBehaviour/CustomBehaviourManager.cs
