@@ -6,6 +6,10 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 ## [未发布]
 
+暂无。
+
+## [0.5.1+luban5.2.0] - 2026-12-13
+
 ### 修复
 
 - 右键一张表或一个文件夹选 Luban Export (Code) 时，生成的 `Tables.cs` 只列出所选的表，游戏里用到其他表的代码编译不过。TypeScript、Lua、Python、C++ 这类把所有表写进同一个文件的语言，那个文件同样只剩所选的表。代码菜单改为总是为全部的表生成代码，内容没有变化的文件不重写。
@@ -182,7 +186,8 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 首个公开版本之前的开发历史不列在这里，`git log` 里每条提交都写了什么坏了、为什么。
 
-[未发布]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.0%2Bluban5.2.0...HEAD
+[未发布]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.1%2Bluban5.2.0...HEAD
+[0.5.1+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.0%2Bluban5.2.0...v0.5.1%2Bluban5.2.0
 [0.5.0+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.4.2%2Bluban5.1.0...v0.5.0%2Bluban5.2.0
 [0.4.2+luban5.1.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.4.1%2Bluban5.1.0...v0.4.2%2Bluban5.1.0
 [0.4.1+luban5.1.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.4.0%2Bluban5.1.0...v0.4.1%2Bluban5.1.0
