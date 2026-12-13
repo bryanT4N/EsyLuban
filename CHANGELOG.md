@@ -18,7 +18,7 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 ### 变更
 
 - 基于 Luban 5.2.0。
-- 上游 5.2.0 里，从数据表读结构、`input` 又写成 `sheet名@文件` 的表会报找不到文件，B1 写了 `read_schema_from_file="true"`、没写 `input` 的表都属于这种。EsyLuban 修正了这一处，这类表照常导出。
+- 上游 5.2.0 有一处回归，写了 sheet 名的两种路径会报找不到文件：从数据表读结构、`input` 又写成 `sheet名@文件` 的表（B1 写了 `read_schema_from_file="true"`、没写 `input` 的表都属于这种），以及 `luban.conf` 的 `schemaFiles` 里写成 `sheet名@文件` 的项。EsyLuban 修正了这两处，照常导出。
 - Java、TypeScript 生成代码里表的集合改为只读，Rust 生成代码按完整命名空间组织模块（上游）。
 - 注释里的换行在生成代码里统一换成 `<br/>`，Windows 换行不再残留回车（上游）。
 

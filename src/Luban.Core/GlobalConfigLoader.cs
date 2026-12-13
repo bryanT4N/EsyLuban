@@ -98,7 +98,10 @@ public class GlobalConfigLoader : IConfigLoader
         List<SchemaFileInfo> importFiles = new();
         foreach (var schemaFile in globalConf.SchemaFiles)
         {
-            string fileOrDirectory = Path.Combine(_curDir, schemaFile.FileName);
+            // 先拆出 sheet 再拼目录：SplitFileAndSheetName 自 v5.2.0 起不再拆
+            // 「目录/sheet@文件」，直接拼会让 sheet@文件 形式的 schemaFiles 找不到文件。
+            var (file, sheet) = FileUtil.SplitFileAndSheetName(FileUtil.Standardize(schemaFile.FileName));
+            string fileOrDirectory = Path.Combine(_curDir, sheet == null ? schemaFile.FileName : file);
             if (string.IsNullOrEmpty(schemaFile.Type))
             {
                 if (!Directory.Exists(fileOrDirectory) && !File.Exists(fileOrDirectory))
@@ -108,7 +111,7 @@ public class GlobalConfigLoader : IConfigLoader
             }
             foreach (var subFile in FileUtil.GetFileOrDirectory(_curDir, fileOrDirectory))
             {
-                importFiles.Add(new SchemaFileInfo() { FileName = subFile, Type = schemaFile.Type });
+                importFiles.Add(new SchemaFileInfo() { FileName = sheet == null ? subFile : $"{sheet}@{subFile}", Type = schemaFile.Type });
             }
         }
         return new LubanConfig()

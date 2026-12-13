@@ -61,7 +61,7 @@
 git diff --name-status upstream/main -- src
 ```
 
-目前修改了五个上游文件，其余全是新增：
+目前修改了六个上游文件，其余全是新增：
 
 | 被修改的上游文件 | 改动内容与不得不改的理由 |
 |---|---|
@@ -70,6 +70,7 @@ git diff --name-status upstream/main -- src
 | `Luban.Core/CustomBehaviour/CustomBehaviourManager.cs` | 加一个 `HasBehaviour<C>()` 纯查询方法，供上面那条告警判断某名字是不是已注册的 dataTarget/codeTarget。 |
 | `Luban.Core/DataLoader/DataLoaderManager.cs` | 变体要把 `variant_<名字>` 里的差异行交给上游现成的按主键合并。数据加载是一段固定流程，没有扩展点，只改了读完每张表的那一行。 |
 | `Luban.Schema.Builtin/DefaultSchemaCollector.cs` | 修上游 5.2.0 的一处回归：从数据表读结构、`input` 写成 `sheet名@文件` 的表找不到文件。出错的是私有方法里拼路径的那一行，没有扩展点；改为先拆出 sheet 再拼数据目录，与 `DataLoaderManager.cs` 一致。上游修好后撤回。 |
+| `Luban.Core/GlobalConfigLoader.cs` | 同一个回归的另一处：`luban.conf` 的 `schemaFiles` 写成 `sheet名@文件` 时找不到文件。读配置的流程没有扩展点；同样改为先拆后拼。上游修好后撤回。 |
 
 其余功能全部由**新增文件**经 Luban 的特性注册机制自注册实现：
 
