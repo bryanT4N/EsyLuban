@@ -10,7 +10,8 @@ switches between them at runtime:
   variant_en/npcs.xlsx  what the English version needs besides translation: 3001 has an
                         English voice recording, 3002 does not yet and keeps the default
 
-docs/writing-tables.md walks through exactly these rows, so change both together.
+docs/filling-data.md, organizing-tables.md and localization.md show these rows, and
+setup.md lists the files they export, so change them together.
 Running it again only rewrites spreadsheets whose cells changed.
 
     python esyluban/scripts/authoring/create_template_tables.py

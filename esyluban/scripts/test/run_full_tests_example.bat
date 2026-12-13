@@ -561,7 +561,7 @@ if !VCLICK_FAILED! gtr 0 (
 )
 
 rem The sample project every release ships (esyluban\templates) is the first
-rem thing a user runs, and docs\writing-tables.md walks through its rows: text
+rem thing a user runs, and docs\filling-data.md and localization.md show its rows: text
 rem fields holding keys into text.TbText, and an English voice recording in
 rem variant_en. Only make_release.bat's smoke test exported it, so a broken
 rem sample surfaced at release time. Stage it the way the package lays it out
