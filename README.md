@@ -10,7 +10,7 @@
 
 </div>
 
-EsyLuban 是对策划友好的游戏配置表导出工具，在开源的配置表工具 [Luban](https://github.com/focus-creative-games/luban) 之上开发，把 Excel 表导出成游戏读取的数据和代码。策划改完一张表，在 Windows 资源管理器里右键这张表，就能导出这张表的数据，不用开命令行。表名和导出设置写在每张表自己的 A1、B1 单元格里，不用在总表里登记。
+EsyLuban 是一个基于 [Luban](https://github.com/focus-creative-games/luban) 开发的，对策划友好的游戏配置 Excel 表导出工具，游戏策划可直接在 Windows 资源管理器对选中的 Excel 文件右键导出。EsyLuban 改变了集中登记的使用方式，每张 Excel 表在自身 A1、B1 单元格位置进行声明。
 
 **[下载](https://github.com/bryanT4N/EsyLuban/releases/latest)**
 
