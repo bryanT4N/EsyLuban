@@ -2,45 +2,21 @@
 
 # EsyLuban
 
-**A game config table exporter built for designers**
+[简体中文](README.md) ｜ English
 
-[![license](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
-[![platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg?style=flat-square)](#platform)
-[![based on](https://img.shields.io/badge/based%20on-Luban%205.2.0-informational.svg?style=flat-square)](https://github.com/focus-creative-games/luban)
-
-[中文](README.md)
+[![release](https://img.shields.io/github/v/release/bryanT4N/EsyLuban?style=flat-square)](https://github.com/bryanT4N/EsyLuban/releases/latest)
+[![platform](https://img.shields.io/badge/platform-Windows-lightgrey?style=flat-square)](#quick-start)
+[![license](https://img.shields.io/github/license/bryanT4N/EsyLuban?style=flat-square)](LICENSE)
 
 </div>
 
----
+EsyLuban is a game config table exporter built for game designers. It exports Excel tables to the data and code that a game loads, and it is built on [Luban](https://github.com/focus-creative-games/luban), an open-source config table tool. Each table declares itself in its own cells A1 and B1, so there is no central table list to maintain. A designer who changes a table right-clicks it in File Explorer to export it, with no command line.
 
-A fork of [Luban](https://github.com/focus-creative-games/luban) that adds
-**self-contained table definitions** and a **Windows context menu**.
+**[Download](https://github.com/bryanT4N/EsyLuban/releases/latest)**
 
-Each spreadsheet declares itself on its own first row, so there is no central
-`__tables__.xlsx` to maintain and no command line for designers to learn.
+<p align="center"><img src="esyluban/docs/images/context-menu-rounded.png" alt="Several .xlsx files selected in File Explorer, with Luban Export (Code) and Luban Export (Data) in the right-click menu" width="534"></p>
 
-<img src="esyluban/docs/images/context-menu.png" alt="Right-clicking an .xlsx in Explorer shows Luban Export (Data) and Luban Export (Code)" width="560">
-
-Installed once, then upgraded with the project. Several projects can each install
-their own suite without clashing.
-
-Data output is byte-identical to upstream, held in place by regression baselines.
-
-## Quick start
-
-Download a release, unzip, then:
-
-```bat
-Tools\Luban\gen.bat -t client -d json
-```
-
-json files appearing under `Generated\Data\` means the toolchain works on your machine.
-
-Two packages, same features: `standalone` runs as-is; the small one needs
-[.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
-
-## What a table looks like
+## Writing a table
 
 |  | A | B | C | D |
 |---|---|---|---|---|
@@ -49,38 +25,55 @@ Two packages, same features: `standalone` runs as-is; the small one needs
 | **3** | `##type` | `int` | `string` | `int` |
 | **4** | | 1001 | Sword | 200 |
 
-`full_name` is the only required field in B1.
+- `##export` in A1 marks the sheet for export.
+- `full_name` in B1 is the table's full name, in the form `module.TableName`. It is required.
+- When the `##var` and `##type` rows of this sheet hold the field names and types, B1 also needs `read_schema_from_file="true"`.
+- Every other B1 key has a default. The Chinese guide [Writing a table](esyluban/docs/writing-tables.md) covers them.
+
+## Quick start
+
+EsyLuban runs on Windows only. A programmer sets it up in the game project once. After that, designers only right-click to export.
+
+The [releases page](https://github.com/bryanT4N/EsyLuban/releases/latest) has two packages with the same features. The package with `standalone` in its file name runs as soon as you unzip it. The smaller package needs the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) on the machine.
+
+1. Download a package and unzip it.
+2. Open a command prompt in the unzipped folder and run the command below. It exports the sample tables in the package to json. If json files appear under `Generated\Data\`, the package works on your machine.
+
+   ```bat
+   Tools\Luban\gen.bat -t client -d json
+   ```
+
+3. Follow [Set up your project](esyluban/docs/setup.md) to add EsyLuban to your game project. The main change is the data and code output folders in `luban.conf`.
+4. On each machine where designers export by right-click, run `Tools\Luban\contextmenu\install_luban_context_menu.bat` once as administrator. The menu then shows **Luban Export (Data)** and **Luban Export (Code)** when you right-click an .xlsx file or a folder. See [Context menu](esyluban/docs/context-menu.md).
 
 ## Differences from Luban
 
 | | Luban | EsyLuban |
 |---|---|---|
-| How tables are discovered | registered in `__tables__.xlsx` | each table declares itself in A1/B1 |
-| Where nested types live | schema XML | optionally a `__beans__` sheet in the same file |
-| How designers export | command line | right-click menu |
-| Several versions of one table (e.g. per language) | table and field variants; each export picks one | `variant_<name>` folders hold only the differences; one export produces every version |
+| Table registration | In `__tables__.xlsx` or XML, or by a file name that starts with `#` | Each table declares itself in its own A1 and B1 |
+| Struct and enum definitions | XML, or separate `__beans__.xlsx` and `__enums__.xlsx` files | Also in `__beans__` and `__enums__` sheets inside the table's own file |
+| How designers export | Command line | Right-click tables or folders. Only the selected tables export |
+| Several versions of one table, such as one per language | Table variants and field variants. Each export picks one version | `variant_<name>` folders hold only the differences. One export produces every version |
 
-Both styles coexist — an existing `__tables__.xlsx` keeps working.
+Both kinds of definition can coexist in one project, and existing `__tables__.xlsx` files and XML keep working. Luban's convention of auto-importing a file whose name starts with `#` does not apply in EsyLuban, so add A1 and B1 to those tables.
 
-## Platform
-
-The toolchain is Windows-only: the context menu is the point of this fork, and it
-lives in the Windows registry. The library that parses spreadsheets is plain .NET
-and runs anywhere — a Linux CI job exists to prove that rather than claim it.
+After you move the same tables to A1 and B1, the exported data is byte-identical to Luban's output, so the game's loading code needs no change.
 
 ## Documentation
 
-**Documentation is Chinese-only.** The tool itself is language-neutral; if you read
-code more comfortably than Chinese, these are the two things worth knowing:
+The documentation is in Chinese. Error messages follow the Windows display language, so they are in English on an English system.
 
-- **Table format** — `A1` holds `##export`; `B1` holds `key="value"` pairs joined by
-  `&`, of which only `full_name` is required. Add `read_schema_from_file="true"`
-  when the structure is declared in this sheet's own `##var`/`##type` rows.
-- **Upstream boundary** — every change this fork makes to upstream code is listed in
-  [`upstream_boundary.txt`](esyluban/upstream_boundary.txt), and the regression
-  asserts that list matches reality. Four upstream source files are modified;
-  everything else is additive, registered through Luban's `Priority` mechanism.
+- Filling in tables, for designers: [Writing a table](esyluban/docs/writing-tables.md)
+- Setting up a project, for programmers: [Set up your project](esyluban/docs/setup.md)
+- Causes and fixes for errors: [Troubleshooting](esyluban/docs/troubleshooting.md)
+- Changes in each release: [Changelog](CHANGELOG.md)
 
-Full documentation: [esyluban/docs/](esyluban/docs/README.md) (Chinese).
+The [documentation index](esyluban/docs/README.md) sorts every document by reader.
 
-MIT. Upstream Luban is Copyright (c) Code Philosophy Technology Ltd. — see [LICENSE](LICENSE).
+## Contributing
+
+[Contributing](esyluban/docs/contributing.md) covers building from source and running the tests. [`upstream_boundary.txt`](esyluban/upstream_boundary.txt) lists which upstream Luban files EsyLuban changes, and why.
+
+## License
+
+[MIT](LICENSE). Upstream Luban is copyright Code Philosophy Technology Ltd.
