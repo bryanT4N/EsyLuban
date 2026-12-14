@@ -2,7 +2,7 @@
 setlocal EnableExtensions EnableDelayedExpansion
 
 rem ---------------------------------------------------------------
-rem Regression: export examples/dev and compare against both baselines.
+rem Regression: export tests/projects/main and compare against the baselines.
 rem
 rem This script used to have zero `if errorlevel` and zero `exit /b`: a run in
 rem which Luban never started still printed an all-green report and returned 0.
@@ -19,16 +19,16 @@ rem NOTE: keep this file ASCII-only. cmd parses .bat using the system
 rem ANSI code page, so UTF-8 non-ASCII comments break execution.
 rem ---------------------------------------------------------------
 
-set ESY_ROOT=%~dp0..\..
-set EXAMPLE_ROOT=%ESY_ROOT%\examples\dev
+set ESY_ROOT=%~dp0..
+set EXAMPLE_ROOT=%ESY_ROOT%\tests\projects\main
 set LUBAN_DIR=%EXAMPLE_ROOT%\Tools\Luban
 set LUBAN_EXE=%ESY_ROOT%\runtime\Luban.exe
 set CONF_FILE=%LUBAN_DIR%\luban.conf
 set OUTPUT_DIR=%EXAMPLE_ROOT%\TestOutputs\json
 set OUTPUT_DIR_NO_L10N=%EXAMPLE_ROOT%\TestOutputs\json_nol10n
 set L10N_FILE=%EXAMPLE_ROOT%\DataTables\l10n\texts.xlsx
-set BASELINE_DIR_CORE=%ESY_ROOT%\baselines\core
-set BASELINE_DIR_COVERAGE=%ESY_ROOT%\baselines\coverage
+set BASELINE_DIR_CORE=%ESY_ROOT%\tests\baselines\core
+set BASELINE_DIR_COVERAGE=%ESY_ROOT%\tests\baselines\coverage
 set COMPARE_REPORT_CORE=%EXAMPLE_ROOT%\TestOutputs\compare_report.json
 set COMPARE_REPORT_COVERAGE=%EXAMPLE_ROOT%\TestOutputs\compare_report_coverage.json
 set NEGATIVE_DIR=%EXAMPLE_ROOT%\DataTables\negatives
@@ -44,20 +44,21 @@ set OUTPUT_DIR_GROUP_C=%EXAMPLE_ROOT%\TestOutputs\group_client
 set OUTPUT_DIR_GROUP_S=%EXAMPLE_ROOT%\TestOutputs\group_server
 set CODE_DIR_GROUP_C=%EXAMPLE_ROOT%\TestOutputs\group_code_client
 set CODE_DIR_GROUP_S=%EXAMPLE_ROOT%\TestOutputs\group_code_server
-set BASELINE_DIR_XML=%ESY_ROOT%\baselines\xml
-set BASELINE_DIR_CODE=%ESY_ROOT%\baselines\code_cs
-set BASELINE_DIR_L10N=%ESY_ROOT%\baselines\json_l10n
-set RELEASE_ROOT=%ESY_ROOT%\examples\release
-set RELEASE_ASSETS=%RELEASE_ROOT%\Projects\Csharp_Unity_json\Assets
-set RELEASE_TMP=%RELEASE_ROOT%\TestOutputs\gen_all
+set BASELINE_DIR_XML=%ESY_ROOT%\tests\baselines\xml
+set BASELINE_DIR_CODE=%ESY_ROOT%\tests\baselines\code_cs
+set BASELINE_DIR_L10N=%ESY_ROOT%\tests\baselines\json_l10n
+set UNITY_ROOT=%ESY_ROOT%\unity-example
+set UNITY_ASSETS=%UNITY_ROOT%\Projects\Csharp_Unity_json\Assets
+set UNITY_TMP=%UNITY_ROOT%\TestOutputs\gen_all
 set COMPARE_REPORT_L10N=%EXAMPLE_ROOT%\TestOutputs\compare_report_l10n.json
 set COMPARE_REPORT_XML=%EXAMPLE_ROOT%\TestOutputs\compare_report_xml.json
 set COMPARE_REPORT_CODE=%EXAMPLE_ROOT%\TestOutputs\compare_report_code.json
-set HARD_ROOT=%ESY_ROOT%\examples\negatives_hard
-set LIST_ROOT=%ESY_ROOT%\examples\listing_scope
-set VAR_ROOT=%ESY_ROOT%\examples\variants
-set TPL_STAGE=%ESY_ROOT%\templates\TestOutputs\package
+set HARD_ROOT=%ESY_ROOT%\tests\projects\negatives_hard
+set LIST_ROOT=%ESY_ROOT%\tests\projects\listing_scope
+set VAR_ROOT=%ESY_ROOT%\tests\projects\variants
+set TPL_STAGE=%ESY_ROOT%\tests\TestOutputs\package
 set COMPARE_PS1=%~dp0compare_baseline.ps1
+set CONTEXTMENU_DIR=%ESY_ROOT%\package\Tools\Luban\contextmenu
 
 set FAILED=0
 
@@ -186,7 +187,7 @@ rem Two failure classes that the shared corpus cannot host. The validators
 rem above only LOG and let the run finish; a duplicate primary key or a
 rem mode="one" table with more than one row THROWS and aborts everything, so
 rem a single such record would take the whole regression down with it.
-rem They live in examples/negatives_hard/, one tiny self-contained corpus each,
+rem They live in tests/projects/negatives_hard/, one tiny self-contained corpus each,
 rem and are asserted the other way round: the run MUST fail, and it must fail
 rem with the right error rather than for some unrelated reason.
 rem
@@ -372,7 +373,7 @@ if errorlevel 1 (
 rem A xargs key prefixed with a TABLE target name never takes effect -- the
 rem namespace comes from dataTarget/codeTarget. Luban used to accept such keys
 rem in complete silence, which is exactly how ten dead lines survived in this
-rem repo's own release example for months. Luban now warns; assert both
+rem repo's own Unity example for months. Luban now warns; assert both
 rem directions, because a warning that never fires and one that always fires
 rem are equally useless.
 rem Exports to its own directory on purpose. It used to reuse OUTPUT_DIR_NO_L10N,
@@ -425,7 +426,7 @@ rem fallback", because the B1 default was outside the selection; with --variant
 rem set, the XML table leaked into every right-click instead. A half-migrated
 rem project had the same leak: its XML / __tables__ tables were exported on
 rem every right-click, whatever was selected.
-rem examples/listing_scope holds that layout: TbItem (B1 default + XML en),
+rem tests/projects/listing_scope holds that layout: TbItem (B1 default + XML en),
 rem TbOther (B1, own folder), TbLegacy (XML only). Run without --variant, the
 rem case that used to abort.
 set LIST_FAILED=0
@@ -458,7 +459,7 @@ if !LIST_FAILED! gtr 0 (
   set /a CHECKS+=1
 )
 
-rem Variants. examples/variants declares esyluban.variants=en and keeps what
+rem Variants. tests/projects/variants declares esyluban.variants=en and keeps what
 rem English does differently in variant_en folders: rows that override by
 rem primary key (TbItem 2) or add keys (TbItem 9001), a singleton (TbMotd) and
 rem a list table (TbNews) replaced whole, and a table only English fills
@@ -574,13 +575,13 @@ rem The data menu adds a hint about contextMenu.data.targets after one error
 rem only: "a referenced table was not exported", which is what a target whose
 rem groups leave out the selected tables runs into. Every other failure is
 rem explained by its own log. The hint used to follow every failure, so a typo
-rem in a cell came with advice about targets. examples\variants\TargetMismatch
+rem in a cell came with advice about targets. tests\projects\variants\TargetMismatch
 rem lists three targets for the menu: all, which exports; server, whose group
 rem holds none of the tables; and nosuch, which does not exist. The hint must
 rem appear once, right after server's failure.
 set HINT_FAILED=0
 set "HINT_LOG=!VAR_ROOT!\TestOutputs\target_mismatch.log"
-call "%~dp0..\contextmenu\run_luban_context_menu_data.bat" "!VAR_ROOT!\DataTables\drop" "!VAR_ROOT!\TargetMismatch\Tools\Luban" > "!HINT_LOG!" 2>&1
+call "!CONTEXTMENU_DIR!\run_luban_context_menu_data.bat" "!VAR_ROOT!\DataTables\drop" "!VAR_ROOT!\TargetMismatch\Tools\Luban" > "!HINT_LOG!" 2>&1
 if not errorlevel 1 (
   echo        [target hint] the menu exited 0 with two failing targets; see !HINT_LOG!
   set /a HINT_FAILED+=1
@@ -611,7 +612,7 @@ if !HINT_FAILED! gtr 0 (
   set /a CHECKS+=1
 )
 
-rem The sample project every release ships (esyluban\templates) is the first
+rem The sample project every release ships (esyluban\package) is the first
 rem thing a user runs, and docs\filling-data.md and localization.md show its rows: text
 rem fields holding keys into text.TbText, and an English voice recording in
 rem variant_en. Only make_release.bat's smoke test exported it, so a broken
@@ -620,10 +621,10 @@ rem and check what the docs promise, down to not a single warning.
 set TPL_FAILED=0
 if exist "!TPL_STAGE!" rmdir /s /q "!TPL_STAGE!"
 mkdir "!TPL_STAGE!\Tools\Luban"
-copy /y "!ESY_ROOT!\templates\luban.conf" "!TPL_STAGE!\Tools\Luban\" >nul
-copy /y "!ESY_ROOT!\templates\gen.bat" "!TPL_STAGE!\Tools\Luban\" >nul
-copy /y "!ESY_ROOT!\templates\check.bat" "!TPL_STAGE!\Tools\Luban\" >nul
-xcopy /e /i /y /q "!ESY_ROOT!\templates\DataTables" "!TPL_STAGE!\DataTables" >nul
+copy /y "!ESY_ROOT!\package\Tools\Luban\luban.conf" "!TPL_STAGE!\Tools\Luban\" >nul
+copy /y "!ESY_ROOT!\package\Tools\Luban\gen.bat" "!TPL_STAGE!\Tools\Luban\" >nul
+copy /y "!ESY_ROOT!\package\Tools\Luban\check.bat" "!TPL_STAGE!\Tools\Luban\" >nul
+xcopy /e /i /y /q "!ESY_ROOT!\package\DataTables" "!TPL_STAGE!\DataTables" >nul
 set "TPL_LOG=!TPL_STAGE!\gen.log"
 call "!TPL_STAGE!\Tools\Luban\gen.bat" -t client -d json > "!TPL_LOG!" 2>&1
 if errorlevel 1 (
@@ -653,7 +654,7 @@ if !TPL_FAILED! gtr 0 (
   set /a CHECKS+=1
 )
 
-rem examples/release is the project users are told to copy: a Unity project,
+rem unity-example is the project users are told to copy: a Unity project,
 rem its own luban.conf, and three targets each wanting its own directory.
 rem Nothing exported it, so it rotted -- the checked-in generated code was
 rem produced from an older table set and an older SimpleJSON namespace, and the
@@ -663,21 +664,21 @@ rem
 rem Exporting it here to a scratch directory and diffing against the checked-in
 rem copy makes the shipped example's own output its baseline: it can no longer
 rem drift from the conf that is supposed to produce it.
-echo [RELEASE] export all targets -- via gen_all.bat
-if exist "!RELEASE_TMP!" rmdir /s /q "!RELEASE_TMP!"
-call "!RELEASE_ROOT!\Tools\Luban\gen_all.bat" "!RELEASE_TMP!" >nul 2>&1
+echo [UNITY] export all targets -- via gen_all.bat
+if exist "!UNITY_TMP!" rmdir /s /q "!UNITY_TMP!"
+call "!UNITY_ROOT!\Tools\Luban\gen_all.bat" "!UNITY_TMP!" >nul 2>&1
 if errorlevel 1 (
-  echo [FAIL] release export returned !errorlevel!
+  echo [FAIL] unity-example export returned !errorlevel!
   set /a FAILED+=1
 ) else (
   powershell -NoProfile -ExecutionPolicy Bypass -File "!COMPARE_PS1!" ^
-    -BaselineDir "!RELEASE_ASSETS!\GenData" -OutputDir "!RELEASE_TMP!\GenData" ^
-    -ReportPath "!RELEASE_ROOT!\TestOutputs\compare_report_data.json" -Label "release data"
+    -BaselineDir "!UNITY_ASSETS!\GenData" -OutputDir "!UNITY_TMP!\GenData" ^
+    -ReportPath "!UNITY_ROOT!\TestOutputs\compare_report_data.json" -Label "unity-example data"
   if errorlevel 1 set /a FAILED+=1
   set /a CHECKS+=1
   powershell -NoProfile -ExecutionPolicy Bypass -File "!COMPARE_PS1!" ^
-    -BaselineDir "!RELEASE_ASSETS!\GenCode" -OutputDir "!RELEASE_TMP!\GenCode" ^
-    -ReportPath "!RELEASE_ROOT!\TestOutputs\compare_report_code.json" -Label "release code"
+    -BaselineDir "!UNITY_ASSETS!\GenCode" -OutputDir "!UNITY_TMP!\GenCode" ^
+    -ReportPath "!UNITY_ROOT!\TestOutputs\compare_report_code.json" -Label "unity-example code"
   if errorlevel 1 set /a FAILED+=1
   set /a CHECKS+=1
 )
@@ -778,7 +779,7 @@ rem Same as :RightClick but calls the implementation directly, with no second
 rem argument, so the upward search for Tools\Luban is what has to find the conf.
 setlocal EnableDelayedExpansion
 if exist "!CONTEXTMENU_OUT!" rmdir /s /q "!CONTEXTMENU_OUT!"
-call "%~dp0..\contextmenu\run_luban_context_menu_data.bat" "!EXAMPLE_ROOT!\DataTables\%~1" >nul 2>&1
+call "!CONTEXTMENU_DIR!\run_luban_context_menu_data.bat" "!EXAMPLE_ROOT!\DataTables\%~1" >nul 2>&1
 if errorlevel 1 (
   echo        [standalone %~1] export returned a failure
   endlocal & set /a RC_FAILED+=1
@@ -801,7 +802,7 @@ setlocal EnableDelayedExpansion
 set "CM_OUT=!EXAMPLE_ROOT!\TestOutputs\code"
 set "CM_LOG=!EXAMPLE_ROOT!\TestOutputs\codemenu.log"
 if exist "!CM_OUT!" rmdir /s /q "!CM_OUT!"
-call "%~dp0..\contextmenu\menu_entry_code.bat" "!EXAMPLE_ROOT!\DataTables\%~1" > "!CM_LOG!" 2>&1
+call "!CONTEXTMENU_DIR!\menu_entry_code.bat" "!EXAMPLE_ROOT!\DataTables\%~1" > "!CM_LOG!" 2>&1
 if errorlevel 1 (
   echo [FAIL] right-click code: export failed, see !CM_LOG!
   endlocal & set /a FAILED+=1
@@ -815,7 +816,7 @@ if errorlevel 1 (
   endlocal & set /a FAILED+=1
   exit /b 0
 )
-call "%~dp0..\contextmenu\menu_entry_code.bat" "!EXAMPLE_ROOT!\DataTables\%~1" > "!CM_LOG!" 2>&1
+call "!CONTEXTMENU_DIR!\menu_entry_code.bat" "!EXAMPLE_ROOT!\DataTables\%~1" > "!CM_LOG!" 2>&1
 if errorlevel 1 (
   echo [FAIL] right-click code: the second run failed, see !CM_LOG!
   endlocal & set /a FAILED+=1
@@ -836,7 +837,7 @@ rem %1 = folder under DataTables. Exporting it must succeed AND produce files.
 setlocal EnableDelayedExpansion
 set "FOLDER=%~1"
 if exist "!CONTEXTMENU_OUT!" rmdir /s /q "!CONTEXTMENU_OUT!"
-call "%~dp0..\contextmenu\menu_entry_data.bat" "!EXAMPLE_ROOT!\DataTables\!FOLDER!" >nul 2>&1
+call "!CONTEXTMENU_DIR!\menu_entry_data.bat" "!EXAMPLE_ROOT!\DataTables\!FOLDER!" >nul 2>&1
 if errorlevel 1 (
   echo        [right-click !FOLDER!] export returned a failure
   endlocal & set /a RC_FAILED+=1
@@ -955,7 +956,7 @@ setlocal EnableDelayedExpansion
 set "CDIR=!VAR_ROOT!\TestOutputs\contextmenu"
 set "CLOG=!VAR_ROOT!\TestOutputs\click.log"
 if exist "!CDIR!" rmdir /s /q "!CDIR!"
-call "%~dp0..\contextmenu\run_luban_context_menu_data.bat" "!VAR_ROOT!\DataTables\%~1" > "!CLOG!" 2>&1
+call "!CONTEXTMENU_DIR!\run_luban_context_menu_data.bat" "!VAR_ROOT!\DataTables\%~1" > "!CLOG!" 2>&1
 if errorlevel 1 (
   echo        [right-click %~1] export failed; see !CLOG!
   endlocal & set /a VCLICK_FAILED+=1

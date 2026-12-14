@@ -44,4 +44,4 @@ EsyLuban 是一个基于 [Luban](https://github.com/focus-creative-games/luban) 
 
 Luban 的版权归 Code Philosophy Technology Ltd. 所有。
 
-发布包中的第三方组件许可见 [THIRD-PARTY-NOTICES.txt](esyluban/scripts/release/THIRD-PARTY-NOTICES.txt)。
+发布包中的第三方组件许可见 [THIRD-PARTY-NOTICES.txt](esyluban/package/THIRD-PARTY-NOTICES.txt)。

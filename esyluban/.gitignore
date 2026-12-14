@@ -10,25 +10,16 @@
 # 不进版本控制：二进制每次重建都会产生新 blob，会让仓库历史不可逆地膨胀。
 runtime/
 
-# self-contained 构建（scripts/build.bat --self-contained），约 76MB
-runtime-sc/
+# standalone 包用的运行时，自带 .NET（scripts/build.bat --self-contained）
+runtime-standalone/
 
-# 回归测试产物：每次 scripts/test/run_full_tests_example.bat 都会重写
-examples/dev/TestOutputs/
-# release 工程的回归导出暂存区。它导到这里、再与 Assets 下【已提交】的
-# 生成物比对 —— 那份提交内容才是基线，所以暂存区本身不进版本控制。
-examples/release/TestOutputs/
-# 硬失败负例（重复主键、mode=one 多行）的运行日志。这些用例本来就要中止，
-# 日志只用于断言「是因为那条错误中止的」，不是资产。
-examples/negatives_hard/TestOutputs/
-# 右键列表范围测例、变体测例的导出与日志，只用于断言。
-examples/listing_scope/TestOutputs/
-examples/variants/TestOutputs/
-# 回归按发布包的布局搭出示例工程再导一遍，这是它的暂存区。
-templates/TestOutputs/
+# 回归的导出、日志与暂存区，每次运行 tests/run_regression.bat 都会重写，只用于断言。
+# Unity 示例的暂存区也在其中：回归把示例导到这里，再与 Assets 下【已提交】的生成物
+# 比对，那份提交内容才是基线。
+TestOutputs/
 
-# 发布包暂存与产物：scripts/release/make_release.bat 组装出来的，
-# 内容全部是 runtime/ 与 templates/ 的副本，没有一份是原始资产。
+# 发布包暂存与产物：scripts/make_release.bat 组装出来的，内容全部是 runtime/、
+# package/ 与 docs/ 的副本，没有一份是原始资产。
 dist/
 
 # 内部文档：开发期的分析笔记与流水账，留在工作区供自己查阅，不进仓库。
@@ -36,36 +27,21 @@ dist/
 # internal，不值得就别提交。
 docs/internal/
 
-# Python 字节码缓存（scripts/authoring/ 下的工具与测试会产生）
+# Python 字节码缓存（tests/generators/ 与 scripts/ 下的工具与测试会产生）
 __pycache__/
 *.pyc
 
 # ── 取消上游规则对本子树的误伤 ──────────────────────────────
-# 上游 .gitignore 第 18 行的 [Rr]elease/ 是 .NET 生态用来忽略 Release 构建
-# 目录的通用规则，它匹配【任意层级】的 release 目录，而不只是 bin/Release。
-# 本子树里凡是叫 release 的目录都会被整个吞掉，且 git 不给任何提示。
+# 上游根 .gitignore 是 Visual Studio 的模板，规则在任意层级生效。Windows 上的 git
+# 又不区分大小写（core.ignorecase=true），本子树的文件会被悄悄忽略，git 不给提示。
+# 被吞掉过的有叫 release 的文件夹（[Rr]elease/）和 Unity 工程的 Packages/（NuGet 的
+# **/packages/*）。本子树现在没有叫 release 的文件夹。tests/check_gitignore_traps.ps1
+# 在回归里扫描整个子树，再有文件被忽略就报错，届时在这里补否定规则。
 #
-# 已经咬过两次：
-#   examples/release/   示例工程，785 个文件静默丢失
-#   scripts/release/    发布打包脚本，3 个文件静默丢失
-#
-# 因此这里**不再逐个补否定规则**，而是取消该规则对整个子树的作用。
-# 真正的 .NET 构建产物由 bin/ obj/ 规则覆盖，本子树内不存在需要靠
-# [Rr]elease/ 忽略的东西。
-#
-# 跟进上游后值得复检（应当无输出）：
-#   git check-ignore -v esyluban/scripts/release/make_release.bat
-#   git check-ignore -v esyluban/examples/release/Tools/Luban/luban.conf
-# scripts/test/check_gitignore_traps.bat 会在回归里自动做这个检查。
-!release/
-!**/release/
-
-# 上游给 NuGet 写的 **/packages/* 同样匹配任意层级。Windows 上的 git 不区分大小写
-# （core.ignorecase=true），这条规则因此也吞掉 Unity 工程的 Packages/。示例工程的
-# Packages/manifest.json 声明了 Luban 的 Unity 包，生成的代码要用其中的运行时代码，
-# 缺了这份文件，工程在 Unity 里编译不过。
+# 示例工程的 Packages/manifest.json 声明了 Luban 的 Unity 包，生成的代码要用其中的
+# 运行时代码，缺了这份文件，工程在 Unity 里编译不过。
 !**/Packages/*
 
-# 注意：examples/release 下 Unity 工程的生成物（Assets/GenCode、Assets/GenData）
+# 注意：unity-example 下 Unity 工程的生成物（Assets/GenCode、Assets/GenData）
 # 【刻意保留】进版本控制 —— 它们是"发布示例"的展示内容，用于说明生成结果的样子；
 # 且 Unity 要求 .meta 与资源一一对应，忽略后工程会报缺失。

@@ -17,7 +17,7 @@ cd EsyLuban
 esyluban\scripts\build.bat
 ```
 
-构建产物在 `esyluban/runtime/`，不进版本控制，所以克隆之后要先构建。打 standalone 包时另外运行 `esyluban\scripts\build.bat --self-contained`，产物在 `esyluban/runtime-sc/`。
+构建产物在 `esyluban/runtime/`，不进版本控制，所以克隆之后要先构建。打 standalone 包时另外运行 `esyluban\scripts\build.bat --self-contained`，产物在 `esyluban/runtime-standalone/`。
 
 仓库的根目录是上游 Luban 的原样内容，EsyLuban 自己的文件都在 `esyluban/` 里，各个文件夹的用途见 `esyluban/README.md`。
 
@@ -26,22 +26,22 @@ esyluban\scripts\build.bat
 CI 运行的是这两条：
 
 ```bat
-esyluban\scripts\test\run_unit_tests.bat            :: 上游的单元与集成测试，加上 EsyLuban 的测试
-esyluban\scripts\test\run_full_tests_example.bat    :: 全量回归，约 1 分钟
+esyluban\tests\run_unit_tests.bat    :: 上游的单元与集成测试，加上 EsyLuban 的测试
+esyluban\tests\run_regression.bat    :: 全量回归，约 1 分钟
 ```
 
 全量回归通过时报 `REGRESSION PASSED - N/N checks`。N 是断言过的：增删了检查而没有同步 `EXPECTED_CHECKS` 时，报 `INCONCLUSIVE` 并以非零的退出码结束。不知道自己有多少项检查的测试套件，可能悄悄丢掉检查。
 
 ### 回归检查什么
 
-- **基线比对。** 导出的产物与基线逐个文件比较 SHA256。`core/` 是上游在改写之前的示例表上导出的产物，证明换了表的写法、结果一字未变，不能重新生成。每套基线的用途见 `esyluban/baselines/README.md`。
-- **负例。** 示例表里有故意写错的记录。校验器失效时产物的字节不变，基线发现不了，所以按来源分类计数，哪一类校验器不工作一眼可见。会让导出中止的错误单独放在 `esyluban/examples/negatives_hard/`，断言的方向相反：必须失败，而且必须因为那一条错误失败。这里覆盖重复的主键、`mode="one"` 填了几行、两张表的 B1 同名，以及变体的各种写错。
-- **使用者的入口。** 回归通过 `gen.bat` 和右键菜单导出，不直接运行 `Luban.exe`，这样 `gen.bat` 自己的问题也能被发现。右键菜单列出所选表的那一步另有一套小语料 `esyluban/examples/listing_scope/`。变体有一套语料 `esyluban/examples/variants/`，覆盖各种表的叠加、文字字段引用文本表、每种语言一张文本表、代码只生成一次、两次导出之间各版本各自清理，并走一遍真实的右键脚本，包括 target 的分组不含所选的表时窗口里的提示。这两套语料和变体的负例由 `scripts/authoring/create_variant_cases.py` 生成，改语料先改脚本。发布包里的示例工程（`templates/`）按包的布局搭好导出一遍，示例表由 `scripts/authoring/create_template_tables.py` 生成。
+- **基线比对。** 导出的产物与基线逐个文件比较 SHA256。`core/` 是上游在改写之前的示例表上导出的产物，证明换了表的写法、结果一字未变，不能重新生成。每套基线的用途见 `esyluban/tests/baselines/README.md`。
+- **负例。** 示例表里有故意写错的记录。校验器失效时产物的字节不变，基线发现不了，所以按来源分类计数，哪一类校验器不工作一眼可见。会让导出中止的错误单独放在 `esyluban/tests/projects/negatives_hard/`，断言的方向相反：必须失败，而且必须因为那一条错误失败。这里覆盖重复的主键、`mode="one"` 填了几行、两张表的 B1 同名，以及变体的各种写错。
+- **使用者的入口。** 回归通过 `gen.bat` 和右键菜单导出，不直接运行 `Luban.exe`，这样 `gen.bat` 自己的问题也能被发现。右键菜单列出所选表的那一步另有一套小语料 `esyluban/tests/projects/listing_scope/`。变体有一套语料 `esyluban/tests/projects/variants/`，覆盖各种表的叠加、文字字段引用文本表、每种语言一张文本表、代码只生成一次、两次导出之间各版本各自清理，并走一遍真实的右键脚本，包括 target 的分组不含所选的表时窗口里的提示。这两套语料和变体的负例由 `tests/generators/create_variant_cases.py` 生成，改语料先改脚本。发布包里的示例工程（`package/`）按包的布局搭好导出一遍，示例表由 `scripts/create_template_tables.py` 生成。
 - **守卫。** 见下面[守卫](#守卫)。
 
 ### 新增一条断言
 
-`run_full_tests_example.bat` 里，一条断言的写法：
+`run_regression.bat` 里，一条断言的写法：
 
 ```bat
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_something.ps1"
@@ -58,19 +58,19 @@ set /a CHECKS+=1
 ### 刷新基线
 
 ```bat
-esyluban\scripts\test\refresh_baselines.bat [coverage | xml | code | l10n | all]
+esyluban\tests\refresh_baselines.bat [coverage | xml | code | l10n | all]
 ```
 
-先运行一次回归，产物齐全了再刷新。刷新用 `robocopy /MIR` 镜像同步，刷错就覆盖了参照。只在确认产物的变化符合预期时才刷新，刷完看一眼 `git diff --stat esyluban/baselines` 再提交。传 `core` 会被拒绝：`core` 一旦覆盖就无法恢复。
+先运行一次回归，产物齐全了再刷新。刷新用 `robocopy /MIR` 镜像同步，刷错就覆盖了参照。只在确认产物的变化符合预期时才刷新，刷完看一眼 `git diff --stat esyluban/tests/baselines` 再提交。传 `core` 会被拒绝：`core` 一旦覆盖就无法恢复。
 
 ## 守卫
 
 | 守卫 | 检查的内容 |
 |---|---|
 | `check_upstream_boundary.ps1` | 对上游的改动与 `esyluban/upstream_boundary.txt` 完全一致 |
-| `check_tool_copies.ps1` | 三份 `gen.bat`、`check.bat` 的副本一致，发布给用户的是 `templates/` 里的那份 |
+| `check_tool_copies.ps1` | 三份 `gen.bat`、`check.bat` 的副本一致，发布给用户的是 `package/Tools/Luban/` 里的那份 |
 | `check_doc_facts.ps1` | 文档里能被源码证否的说法：target 的数量、右键的实现方式、安装脚本的行为、带 `##type` 的表格例子都写了 `read_schema_from_file`、链接和图片存在、提到的报错码存在、报错速查里的中英文原文与消息一致、`VERSION` 与 CHANGELOG 一致 |
-| `check_xml_comments.ps1` | 示例里来自上游的几份 XML 恢复的注释还在，没有混进 `<table>` 声明，dev 与 release 两份逐字节一致 |
+| `check_xml_comments.ps1` | 示例里来自上游的几份 XML 恢复的注释还在，没有混进 `<table>` 声明，测试主工程与 Unity 示例的两份逐字节一致 |
 | `check_gitignore_traps.ps1` | `esyluban/` 里除构建产物以外的文件，没有一个被 `.gitignore` 悄悄忽略 |
 
 **可以改上游的文件**，但要先在 `upstream_boundary.txt` 里登记这个文件和绕不开的原因，否则回归失败。新增的文件也要登记，守卫看不到没有 `git add` 的文件，登记之前先暂存。
@@ -109,7 +109,7 @@ esyluban\scripts\test\refresh_baselines.bat [coverage | xml | code | l10n | all]
 | 转发脚本 | `menu_entry_*.bat`，装在 `%ProgramData%` 里 |
 | 实现脚本 | `run_luban_context_menu_*.bat`，在项目的 `Tools\Luban\contextmenu\` 里 |
 
-`esyluban/docs/images/` 里的 Excel 截图和导出窗口的截图由 `esyluban/scripts/authoring/doc_images/make_doc_images.ps1` 生成，改了例子就重新运行一次，用法写在脚本开头。脚本在一个临时的项目里写出例子表，先导出一遍确认每张表都能导出，再用 Excel 把表的区域打印成 PDF 转成图片，并在控制台窗口里实际运行右键导出、截下窗口。右键菜单的截图 `context-menu.png` 是手工截的。
+`esyluban/docs/images/` 里的 Excel 截图和导出窗口的截图由 `esyluban/scripts/doc_images/make_doc_images.ps1` 生成，改了例子就重新运行一次，用法写在脚本开头。脚本在一个临时的项目里写出例子表，先导出一遍确认每张表都能导出，再用 Excel 把表的区域打印成 PDF 转成图片，并在控制台窗口里实际运行右键导出、截下窗口。右键菜单的截图 `context-menu.png` 是手工截的。
 
 ## 提交信息
 

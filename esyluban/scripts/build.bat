@@ -29,7 +29,7 @@ set OUT_DIR=%ESY_ROOT%\runtime
 set PUB_ARGS=
 set FLAVOUR=framework-dependent
 if /i "%~1"=="--self-contained" (
-  set OUT_DIR=!ESY_ROOT!\runtime-sc
+  set OUT_DIR=!ESY_ROOT!\runtime-standalone
   set PUB_ARGS=-r win-x64 --self-contained true
   set FLAVOUR=self-contained win-x64
 )

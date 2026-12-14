@@ -1,4 +1,4 @@
-"""Regenerate esyluban/templates/DataTables, the sample tables every release package ships.
+"""Regenerate esyluban/package/DataTables, the sample tables every release package ships.
 
 They show the recommended way to organise a game that ships in several languages and
 switches between them at runtime:
@@ -14,13 +14,13 @@ docs/filling-data.md, organizing-tables.md and localization.md show these rows, 
 setup.md lists the files they export, so change them together.
 Running it again only rewrites spreadsheets whose cells changed.
 
-    python esyluban/scripts/authoring/create_template_tables.py
+    python esyluban/scripts/create_template_tables.py
 """
 from pathlib import Path
 
 import openpyxl
 
-DATA = Path(__file__).resolve().parents[2] / "templates" / "DataTables"
+DATA = Path(__file__).resolve().parents[1] / "package" / "DataTables"
 TEXT = "string#ref=text.TbText"
 
 

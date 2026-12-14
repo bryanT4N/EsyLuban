@@ -1,6 +1,6 @@
 """Regenerate the variant regression corpora.
 
-examples/variants/         one project with esyluban.variants=en: map / singleton / list
+projects/variants/         one project with esyluban.variants=en: map / singleton / list
                            tables with a variant_en overlay, a table only English fills,
                            a text table (text.TbText, one column per language) that text
                            fields ref by key, and a table no overlay touches.
@@ -8,24 +8,24 @@ examples/variants/         one project with esyluban.variants=en: map / singleto
                            per language instead, the English one in variant_en.
                            TargetMismatch/ is a second Tools/Luban on the same tables whose
                            right-click menu lists targets the tables do not fit.
-examples/negatives_hard/   the variant cases of the must-fail corpus, one data folder and
+projects/negatives_hard/   the variant cases of the must-fail corpus, one data folder and
                            one conf each (the other cases there are not touched).
 
 Every string the regression looks for is ASCII and none contains another, so
-run_full_tests_example.bat can tell "the default row" from "the English row" with findstr.
+run_regression.bat can tell "the default row" from "the English row" with findstr.
 
 Running it again only rewrites spreadsheets whose cells changed and deletes the ones it no
 longer generates. openpyxl stamps the save time into every file, so rewriting all of them
 would show the whole corpus as modified in git.
 
-    python esyluban/scripts/authoring/create_variant_cases.py
+    python esyluban/tests/generators/create_variant_cases.py
 """
 import json
 from pathlib import Path
 
 import openpyxl
 
-EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
+PROJECTS = Path(__file__).resolve().parents[1] / "projects"
 TEXT = "string#ref=text.TbText"
 
 # spreadsheets this run produced, and the folders it owns (anything else in them is stale)
@@ -84,7 +84,7 @@ def conf(path, data_dir, xargs, context_menu=None, extra_groups=(), extra_target
 
 
 def variants_corpus():
-    root = EXAMPLES / "variants"
+    root = PROJECTS / "variants"
     data = root / "DataTables"
     OWNED_DIRS.append(data)
 
@@ -130,7 +130,7 @@ def variants_corpus():
 
 def per_language_text():
     """One text table per language: the default one in text/, the English one in text/variant_en."""
-    root = EXAMPLES / "variants"
+    root = PROJECTS / "variants"
     data = root / "PerLanguageText"
     OWNED_DIRS.append(data)
     text = b1("text.TbText")
@@ -147,7 +147,7 @@ def target_mismatch():
     """The right-click menu exports for all, which fits; for server, whose group s holds
     none of the tables, so a referenced table is not exported; and for nosuch, which
     does not exist. Only server's failure gets the hint about contextMenu.data.targets."""
-    root = EXAMPLES / "variants"
+    root = PROJECTS / "variants"
     out = "../../../TestOutputs/target_mismatch"
     conf(root / "TargetMismatch/Tools/Luban/luban.conf", "../../../DataTables", [
         f"outputDataDir={out}/data",
@@ -159,7 +159,7 @@ def target_mismatch():
 
 
 def negative(name, files, variants="en"):
-    root = EXAMPLES / "negatives_hard"
+    root = PROJECTS / "negatives_hard"
     OWNED_DIRS.append(root / "DataTables" / name)
     for relative, meta, rows in files:
         book(root / "DataTables" / name / relative, meta, ["id", "name"], ["int", "string"], rows)
@@ -181,7 +181,7 @@ def negatives():
     negative("forgot_variants", [("t.xlsx", t, [[1, "a"]]), ("variant_en/t.xlsx", t, [[1, "b"]])], None)
 
     # only the English run fails validation; --strict has to fail the whole export
-    root = EXAMPLES / "negatives_hard"
+    root = PROJECTS / "negatives_hard"
     data = root / "DataTables" / "strict_en"
     OWNED_DIRS.append(data)
     drop = b1("hard.TbDrop")

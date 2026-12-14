@@ -45,4 +45,4 @@ To move a project from Luban to EsyLuban, read [Migration and upgrade](esyluban/
 
 Luban is copyright Code Philosophy Technology Ltd.
 
-For the licenses of the third-party components in the release packages, see [THIRD-PARTY-NOTICES.txt](esyluban/scripts/release/THIRD-PARTY-NOTICES.txt).
+For the licenses of the third-party components in the release packages, see [THIRD-PARTY-NOTICES.txt](esyluban/package/THIRD-PARTY-NOTICES.txt).

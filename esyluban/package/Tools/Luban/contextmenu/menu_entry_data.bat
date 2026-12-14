@@ -59,14 +59,14 @@ if not defined LUBAN_DIR (
   exit /b 2
 )
 
-rem Release layout keeps the real script beside luban.conf. The in-repo
-rem layout has example projects share one copy under esyluban\scripts.
+rem Release layout keeps the real script beside luban.conf. Inside the EsyLuban
+rem repository the test projects share one copy under esyluban\package.
 set IMPL=
 if exist "%LUBAN_DIR%\contextmenu\%IMPL_NAME%" set "IMPL=%LUBAN_DIR%\contextmenu\%IMPL_NAME%"
 if not defined IMPL (
   set FIND_DIR=!PROJECT_ROOT!
   for /l %%i in (0,1,6) do (
-    if not defined IMPL if exist "!FIND_DIR!\esyluban\scripts\contextmenu\!IMPL_NAME!" set "IMPL=!FIND_DIR!\esyluban\scripts\contextmenu\!IMPL_NAME!"
+    if not defined IMPL if exist "!FIND_DIR!\esyluban\package\Tools\Luban\contextmenu\!IMPL_NAME!" set "IMPL=!FIND_DIR!\esyluban\package\Tools\Luban\contextmenu\!IMPL_NAME!"
     set "FIND_DIR=!FIND_DIR!\.."
   )
 )

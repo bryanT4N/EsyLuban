@@ -62,7 +62,7 @@ jobs:
         shell: cmd
 
       - name: Unit tests
-        run: esyluban\scripts\test\run_unit_tests.bat
+        run: esyluban\tests\run_unit_tests.bat
         shell: cmd
 
       # The regression is the real gate: baselines, negatives, the right-click
@@ -70,7 +70,7 @@ jobs:
       # Its exit code is already meaningful -- it is derived from a running
       # failure count, not from whatever the last command happened to return.
       - name: Full regression
-        run: esyluban\scripts\test\run_full_tests_example.bat
+        run: esyluban\tests\run_regression.bat
         shell: cmd
 
       # Comparison reports make a baseline failure diagnosable from the PR page
@@ -81,6 +81,6 @@ jobs:
         with:
           name: compare-reports
           path: |
-            esyluban/examples/dev/TestOutputs/compare_report*.json
-            esyluban/examples/dev/TestOutputs/*.log
+            esyluban/tests/projects/main/TestOutputs/compare_report*.json
+            esyluban/tests/projects/main/TestOutputs/*.log
           if-no-files-found: ignore

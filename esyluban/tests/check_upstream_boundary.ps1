@@ -19,7 +19,7 @@
 # The exit code is the conclusion: 0 = matches, 1 = drifted.
 
 $ErrorActionPreference = 'Stop'
-$esy      = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$esy      = Split-Path -Parent $PSScriptRoot
 $repoRoot = Split-Path -Parent $esy
 $listFile = Join-Path $esy 'upstream_boundary.txt'
 

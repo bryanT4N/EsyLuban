@@ -3,7 +3,7 @@
   Compare an output directory against a baseline by SHA256, and FAIL on drift.
 
 .DESCRIPTION
-  Previously this logic was inlined in run_full_tests_example.bat as a single
+  Previously this logic was inlined in run_regression.bat as a single
   600-character line that only wrote a json report and always succeeded. The
   regression could therefore not fail: a run where Luban never started produced
   the same "all green" report as a correct one.

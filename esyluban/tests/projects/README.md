@@ -1,8 +1,8 @@
-# 示例工程：出处与构成
+# 测试工程：出处与构成
 
 ## 数据的出处
 
-本文件夹下的大部分表来自上游的示例仓库 [`focus-creative-games/luban_examples`](https://github.com/focus-creative-games/luban_examples)。那是与 Luban 主仓库分开的仓库，许可是 MIT License，Copyright (c) 2020 focus creative games。
+本文件夹下的大部分表，以及 `esyluban/unity-example` 的表，来自上游的示例仓库 [`focus-creative-games/luban_examples`](https://github.com/focus-creative-games/luban_examples)。那是与 Luban 主仓库分开的仓库，许可是 MIT License，Copyright (c) 2020 focus creative games。
 
 | | |
 |---|---|
@@ -12,7 +12,7 @@
 
 改写做的事：把上游集中在 `__tables__.xlsx` 里的表定义，改写成每张 Excel 自己的 `A1=##export` 加 B1。数据的内容基本没改，改的是表定义写在哪里。
 
-回归的 `core` 基线因此有意义：`esyluban/baselines/core` 是上游改写之前的版本导出的产物，拿这套基线逐字节比对，证明换了定义的写法，结果一字未变。
+回归的 `core` 基线因此有意义：`esyluban/tests/baselines/core` 是上游改写之前的版本导出的产物，拿这套基线逐字节比对，证明换了定义的写法，结果一字未变。
 
 ## XML 与上游的差异
 
@@ -20,7 +20,7 @@
 
 ### 注释
 
-改写时这批 XML 被解析后重新写出过，解析再写出的过程不保留注释，所以每个文件的注释都丢了。注释对导出没有影响，基线发现不了，所以由 `scripts/test/check_xml_comments.ps1` 检查。
+改写时这批 XML 被解析后重新写出过，解析再写出的过程不保留注释，所以每个文件的注释都丢了。注释对导出没有影响，基线发现不了，所以由 `esyluban/tests/check_xml_comments.ps1` 检查。
 
 主体仍在 XML 里、能原样放回的三条已经恢复：
 
@@ -53,7 +53,7 @@ IsUnionIndex = IndexList.Count > 1 && !Index.Contains(',');    // 不含逗号 -
 MultiKey     = IndexList.Count > 1 &&  Index.Contains(',');    // 含逗号   -> 各自独立
 ```
 
-三个说法都不对：逗号表示各自独立的索引，不是联合索引。`&` 和 `|` 不是分隔符，写了会被当成一个名为 `id1&id2&id3` 的字段，报 `index:'…' 字段不存在`。上游在 `879f5c5` 之后删掉了这两行。正确的说法见[表格式参考](../docs/table-format.md#index-的含义随-mode-变化)。
+三个说法都不对：逗号表示各自独立的索引，不是联合索引。`&` 和 `|` 不是分隔符，写了会被当成一个名为 `id1&id2&id3` 的字段，报 `index:'…' 字段不存在`。上游在 `879f5c5` 之后删掉了这两行。正确的说法见[表格式参考](../../docs/table-format.md#index-的含义随-mode-变化)。
 
 ### 属性里的空格
 
@@ -88,15 +88,15 @@ git -C luban_examples checkout 879f5c5
 #   4. DemoExplicitType x7 的 bigint 改为 long，上游 5.2.0 删除了 bigint
 ```
 
-`scripts/test/check_xml_comments.ps1` 把其中能离线检查的部分接进了回归：恢复的三条注释必须在，不能出现生效的 `<table>` 声明，dev 与 release 两份副本必须逐字节一致。
+`esyluban/tests/check_xml_comments.ps1` 把其中能离线检查的部分接进了回归：恢复的三条注释必须在，不能出现生效的 `<table>` 声明，`main` 与 `unity-example` 的两份副本必须逐字节一致。
 
 ## 语料停在 879f5c5
 
-跟进上游更新的语料要重新运行一次改写，而改写工具没有在复杂的语料上验证过（见 `scripts/authoring/migrate_xlsx.py` 的文件头）。上游在 `879f5c5` 之后对 `DataTables` 的改动以文件夹改名为主，没有新增表，所以语料停在 `879f5c5`。上游出现新的表或新功能的语料时再评估。
+跟进上游更新的语料要重新运行一次改写，而改写工具没有在复杂的语料上验证过（见 `esyluban/tests/generators/migrate_xlsx.py` 的文件头）。上游在 `879f5c5` 之后对 `DataTables` 的改动以文件夹改名为主，没有新增表，所以语料停在 `879f5c5`。上游出现新的表或新功能的语料时再评估。
 
 ## EsyLuban 自建的文件
 
-`dev/DataTables` 里由本仓库自建的文件：
+`main/DataTables` 里由本仓库自建的文件：
 
 | 路径 | 用途 |
 |---|---|
@@ -109,13 +109,13 @@ git -C luban_examples checkout 879f5c5
 
 其余文件夹（`ai`、`blueprint`、`bonus`、`clothes`、`common`、`error`、`item`、`l10n`、`mail`、`role`、`tag_datas`、`test`、`Defines`）的内容来自上游。`test.TestExcelBean1`、`ai.TbBlackboard`、`通用道具表` 这类看起来突兀的表名，都是上游的测试数据。
 
-## dev 与 release 的分工
+## main 与 unity-example 的分工
 
 上游 `luban_examples` 按目标语言和数据格式分工程（`Csharp_Unity_json`、`Csharp_DotNet_bin`、`Cpp_rawptr_bin` 这样二十多个，各带一套 `gen.bat`）。EsyLuban 按用途分：
 
 | | 回答的问题 | 特征 |
 |---|---|---|
-| `dev` | 生成的结果对不对 | 含 `matrix/`、`negatives/`、`Assets/`。产物输出到 `TestOutputs/`，与基线逐个文件比较 SHA256 |
-| `release` | 生成的东西能不能用 | 数据干净，没有负例。产物输出到真实的 Unity 工程 `Projects/Csharp_Unity_json` |
+| `main` | 生成的结果对不对 | 含 `matrix/`、`negatives/`、`Assets/`。产物输出到 `TestOutputs/`，与基线逐个文件比较 SHA256 |
+| `esyluban/unity-example` | 生成的东西能不能用 | 数据干净，没有负例。产物输出到真实的 Unity 工程 `Projects/Csharp_Unity_json` |
 
-两者不能合并：`release` 加了负例就不能当示例（满屏报错），`dev` 去掉负例就失去了负向的覆盖。上游按语言分的工程里，本仓库只保留了 `Csharp_Unity_json`，这个工程本身仍是上游的内容。
+两者不能合并：`unity-example` 加了负例就不能当示例（满屏报错），`main` 去掉负例就失去了负向的覆盖。上游按语言分的工程里，本仓库只保留了 `Csharp_Unity_json`，这个工程本身仍是上游的内容。

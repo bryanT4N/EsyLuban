@@ -20,10 +20,10 @@ rem NOTE: keep this file ASCII-only. cmd parses .bat using the system ANSI code
 rem page, so UTF-8 non-ASCII comments break execution.
 rem ---------------------------------------------------------------
 
-set ESY_ROOT=%~dp0..\..
-set EXAMPLE_ROOT=%ESY_ROOT%\examples\dev
+set ESY_ROOT=%~dp0..
+set EXAMPLE_ROOT=%ESY_ROOT%\tests\projects\main
 set OUT=%EXAMPLE_ROOT%\TestOutputs
-set BASELINE_ROOT=%ESY_ROOT%\baselines
+set BASELINE_ROOT=%ESY_ROOT%\tests\baselines
 
 set WHICH=%~1
 if "%WHICH%"=="" set WHICH=all
@@ -58,7 +58,7 @@ if "!REFRESHED!"=="0" (
 
 echo.
 echo Refreshed !REFRESHED! baseline set^(s^). Review the diff before committing:
-echo   git diff --stat esyluban\baselines
+echo   git diff --stat esyluban\tests\baselines
 exit /b 0
 
 rem ---------------------------------------------------------------
@@ -69,7 +69,7 @@ set "SRC=%OUT%\%~2"
 
 if not exist "%SRC%" (
   echo [SKIP] %SET_NAME%: no export at %SRC%
-  echo        run scripts\test\run_full_tests_example.bat first
+  echo        run tests\run_regression.bat first
   goto :eof
 )
 

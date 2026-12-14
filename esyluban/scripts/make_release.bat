@@ -7,8 +7,8 @@ rem
 rem Usage: make_release.bat [version] [--self-contained]
 rem        version defaults to the <Version> in src/Luban/Luban.csproj
 rem
-rem   (default)         packages esyluban/runtime      -> ~2 MB zip, needs .NET 10
-rem   --self-contained  packages esyluban/runtime-sc   -> ~37 MB zip, no install
+rem   (default)         packages esyluban/runtime             -> ~2 MB zip, needs .NET 10
+rem   --self-contained  packages esyluban/runtime-standalone  -> ~37 MB zip, no install
 rem
 rem Build the matching runtime first:
 rem   scripts\build.bat                    (framework-dependent)
@@ -25,7 +25,7 @@ rem ANSI code page, so UTF-8 non-ASCII comments break execution.
 rem ---------------------------------------------------------------
 
 set SCRIPT_DIR=%~dp0
-set ESY_ROOT=%SCRIPT_DIR%..\..
+set ESY_ROOT=%SCRIPT_DIR%..
 set REPO_ROOT=%ESY_ROOT%\..
 set DIST_ROOT=%ESY_ROOT%\dist
 
@@ -36,7 +36,7 @@ if /i "%~1"=="--self-contained" goto :SC
 if /i "%~2"=="--self-contained" goto :SC
 goto :NOSC
 :SC
-set RUNTIME_DIR=%ESY_ROOT%\runtime-sc
+set RUNTIME_DIR=%ESY_ROOT%\runtime-standalone
 set PKG_SUFFIX=-standalone
 set BUILD_HINT=scripts\build.bat --self-contained
 :NOSC
@@ -90,14 +90,14 @@ rem and account for roughly half a megabyte.
 xcopy "%RUNTIME_DIR%\*" "%STAGE%\Tools\Luban\runtime\" /e /i /q /y /exclude:%SCRIPT_DIR%pack_exclude.txt >nul
 if errorlevel 1 goto :FAIL
 
-copy /y "%ESY_ROOT%\templates\luban.conf" "%STAGE%\Tools\Luban\" >nul || goto :FAIL
-copy /y "%ESY_ROOT%\templates\gen.bat"    "%STAGE%\Tools\Luban\" >nul || goto :FAIL
-copy /y "%ESY_ROOT%\templates\check.bat"  "%STAGE%\Tools\Luban\" >nul || goto :FAIL
+copy /y "%ESY_ROOT%\package\Tools\Luban\luban.conf" "%STAGE%\Tools\Luban\" >nul || goto :FAIL
+copy /y "%ESY_ROOT%\package\Tools\Luban\gen.bat"    "%STAGE%\Tools\Luban\" >nul || goto :FAIL
+copy /y "%ESY_ROOT%\package\Tools\Luban\check.bat"  "%STAGE%\Tools\Luban\" >nul || goto :FAIL
 
-copy /y "%ESY_ROOT%\scripts\contextmenu\*.bat" "%STAGE%\Tools\Luban\contextmenu\" >nul || goto :FAIL
+copy /y "%ESY_ROOT%\package\Tools\Luban\contextmenu\*.bat" "%STAGE%\Tools\Luban\contextmenu\" >nul || goto :FAIL
 rem Whole tree: the samples keep their text table in text\ and the English
 rem version in variant_en\. A flat *.xlsx copy would drop both without a word.
-xcopy /e /i /y /q "%ESY_ROOT%\templates\DataTables" "%STAGE%\DataTables" >nul || goto :FAIL
+xcopy /e /i /y /q "%ESY_ROOT%\package\DataTables" "%STAGE%\DataTables" >nul || goto :FAIL
 
 rem Ship the whole docs directory, not a hand-picked file.
 rem
@@ -110,7 +110,7 @@ xcopy /e /i /y /q "%ESY_ROOT%\docs" "%STAGE%\docs" >nul || goto :FAIL
 rem docs\internal is development notes: untracked, and it must not ship either.
 rem xcopy has no exclude-by-name, so remove it after the copy.
 if exist "%STAGE%\docs\internal" rmdir /s /q "%STAGE%\docs\internal"
-copy /y "%SCRIPT_DIR%RELEASE_README.md" "%STAGE%\README.md" >nul || goto :FAIL
+copy /y "%ESY_ROOT%\package\RELEASE_README.md" "%STAGE%\README.md" >nul || goto :FAIL
 rem The README sends upgraders to the CHANGELOG for the changes that need
 rem their hands, so it has to be in the package they unzipped.
 copy /y "%REPO_ROOT%\CHANGELOG.md" "%STAGE%\CHANGELOG.md" >nul || goto :FAIL
@@ -126,7 +126,7 @@ rem stops the package here until its entry and license text are updated.
 powershell -NoProfile -Command ^
   "$deps = Get-Content -Raw '%RUNTIME_DIR%\Luban.deps.json' | ConvertFrom-Json;" ^
   "$shipped = @($deps.libraries.PSObject.Properties | Where-Object { $_.Value.type -eq 'package' } | ForEach-Object { $_.Name.Replace('/', ' ') });" ^
-  "$notices = [IO.File]::ReadAllText('%SCRIPT_DIR%THIRD-PARTY-NOTICES.txt');" ^
+  "$notices = [IO.File]::ReadAllText('%ESY_ROOT%\package\THIRD-PARTY-NOTICES.txt');" ^
   "$listed = @([regex]::Matches($notices, '(?m)^={80}\r?\n(\S+ \S+)\r?\n') | ForEach-Object { $_.Groups[1].Value });" ^
   "$missing = @($shipped | Where-Object { $listed -notcontains $_ });" ^
   "$extra = @($listed | Where-Object { $shipped -notcontains $_ });" ^
@@ -134,7 +134,7 @@ powershell -NoProfile -Command ^
   "if ($extra) { Write-Host ('[FAIL] in THIRD-PARTY-NOTICES.txt but not shipped: ' + ($extra -join ', ')) }" ^
   "if ($missing -or $extra) { exit 1 }"
 if errorlevel 1 goto :FAIL
-copy /y "%SCRIPT_DIR%THIRD-PARTY-NOTICES.txt" "%STAGE%\THIRD-PARTY-NOTICES.txt" >nul || goto :FAIL
+copy /y "%ESY_ROOT%\package\THIRD-PARTY-NOTICES.txt" "%STAGE%\THIRD-PARTY-NOTICES.txt" >nul || goto :FAIL
 
 rem The standalone package carries the .NET runtime as well. Its license and
 rem third-party notices come with the runtime pack the build used, so take them

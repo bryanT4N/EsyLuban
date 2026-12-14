@@ -14,10 +14,10 @@ rem NOTE: keep this file ASCII-only. cmd parses .bat using the system
 rem ANSI code page, so UTF-8 non-ASCII comments break execution.
 rem ---------------------------------------------------------------
 
-set ESY_ROOT=%~dp0..\..
+set ESY_ROOT=%~dp0..
 set REPO_ROOT=%ESY_ROOT%\..
 set TEST_PROJ=%REPO_ROOT%\src\Luban.Tests\Luban.Tests.csproj
-set MIGRATE_TESTS=%ESY_ROOT%\scripts\authoring\test_migrate_xlsx.py
+set MIGRATE_TESTS=%ESY_ROOT%\tests\generators\test_migrate_xlsx.py
 
 if not exist "%TEST_PROJ%" (
   echo [ERROR] Test project not found: !TEST_PROJ!

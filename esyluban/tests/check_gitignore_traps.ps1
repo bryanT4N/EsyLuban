@@ -31,7 +31,7 @@
   Exit 0 = clean, 1 = something is being ignored.
 #>
 [CmdletBinding()]
-param([string] $EsyRoot = (Join-Path $PSScriptRoot '..\..'))
+param([string] $EsyRoot = (Join-Path $PSScriptRoot '..'))
 
 $ErrorActionPreference = 'Stop'
 
@@ -45,7 +45,7 @@ $repo = [System.IO.Path]::GetFullPath((Join-Path $esy '..')).TrimEnd('\')
 # notes kept in the working tree and out of the repository -- a public project
 # should not carry a directory called "internal": if it is worth publishing it
 # should not be named that, and if it is not, it should not be committed.
-$skipUnderEsy = @('runtime', 'runtime-sc', 'dist', 'docs\internal')
+$skipUnderEsy = @('runtime', 'runtime-standalone', 'dist', 'docs\internal')
 # Skipped at any depth. Library, Temp, Logs, UserSettings and obj appear once
 # the Unity example has been opened in the editor.
 $skipAnyDepth = @('TestOutputs', '__pycache__', 'bin', 'obj',

@@ -16,7 +16,7 @@ variants.
 param(
     [Parameter(Mandatory)] [string] $Package,
     [string] $Project = 'D:\MyGame',
-    [string] $OutDir = (Join-Path $PSScriptRoot '..\..\..\docs\images')
+    [string] $OutDir = (Join-Path $PSScriptRoot '..\..\docs\images')
 )
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot

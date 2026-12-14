@@ -12,5 +12,5 @@ rem NOTE: keep this file ASCII-only. cmd parses .bat using the system
 rem ANSI code page, so UTF-8 non-ASCII comments break execution.
 rem ---------------------------------------------------------------
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_gitignore_traps.ps1" -EsyRoot "%~dp0..\.."
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_gitignore_traps.ps1" -EsyRoot "%~dp0.."
 exit /b %errorlevel%

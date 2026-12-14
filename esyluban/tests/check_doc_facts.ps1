@@ -20,7 +20,7 @@
 # The exit code is the conclusion: 0 = docs agree with the code, 1 = drifted.
 
 $ErrorActionPreference = 'Stop'
-$esy      = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$esy      = Split-Path -Parent $PSScriptRoot
 $repoRoot = Split-Path -Parent $esy
 $failed   = 0
 
@@ -84,9 +84,9 @@ foreach ($kind in @('codeTarget', 'dataTarget')) {
 }
 
 # ---- every baseline set must be described -----------------------------------
-$baselineDir = Join-Path $esy 'baselines'
+$baselineDir = Join-Path $esy 'tests\baselines'
 $actualSets  = @(Get-ChildItem -LiteralPath $baselineDir -Directory | ForEach-Object { $_.Name })
-$baseReadme  = Read-Text 'esyluban/baselines/README.md'
+$baseReadme  = Read-Text 'esyluban/tests/baselines/README.md'
 foreach ($set in $actualSets) {
     if ($baseReadme -notmatch [regex]::Escape("``$set/``")) {
         Write-Host "[FAIL] doc facts: baselines/$set exists but baselines/README.md never mentions it"
@@ -98,10 +98,20 @@ foreach ($set in $actualSets) {
 # Catches the "moved a file, left the link" class of rot, and the plain typo:
 # this check was written right after a link in the docs index pointed at
 # upstream_boundary.md when the file is a .txt.
-$mdFiles = @(Get-ChildItem -LiteralPath $repoRoot -Filter *.md -File) +
-           @(Get-ChildItem -LiteralPath (Join-Path $esy 'docs') -Filter *.md -File -ErrorAction SilentlyContinue)
+#
+# Every tracked .md outside upstream's src/ and tests/, so a README that moves
+# deeper with its folder is covered too. RELEASE_README.md is skipped: its links
+# are relative to the unzipped package, where docs/ sits beside it.
+$mdFiles = @(& git -C $repoRoot ls-files -- '*.md' |
+    Where-Object { $_ -notmatch '^(src|tests)/' -and $_ -notmatch 'RELEASE_README\.md$' } |
+    ForEach-Object { Get-Item -LiteralPath (Join-Path $repoRoot $_) })
+if ($mdFiles.Count -eq 0) {
+    Write-Host "[FAIL] doc facts: git listed no markdown files"
+    $failed++
+}
 foreach ($md in $mdFiles) {
     $text = [System.IO.File]::ReadAllText($md.FullName)
+    $mdRel = $md.FullName.Substring($repoRoot.Length + 1)
     foreach ($m in [regex]::Matches($text, '\]\(([^)#][^)]*)\)')) {
         $link = $m.Groups[1].Value
         if ($link -match '^[a-z]+:') { continue }        # external URL
@@ -112,7 +122,7 @@ foreach ($md in $mdFiles) {
         if ($link -eq '') { continue }
         $target = Join-Path $md.DirectoryName $link
         if (-not (Test-Path -LiteralPath $target)) {
-            Write-Host "[FAIL] doc facts: $($md.Name) links to '$link', which does not exist"
+            Write-Host "[FAIL] doc facts: $mdRel links to '$link', which does not exist"
             $failed++
         }
     }
@@ -126,17 +136,21 @@ foreach ($md in $mdFiles) {
         if ($src -match '^[a-z]+:') { continue }
         $target = Join-Path $md.DirectoryName $src
         if (-not (Test-Path -LiteralPath $target)) {
-            Write-Host "[FAIL] doc facts: $($md.Name) shows an image '$src', which does not exist"
+            Write-Host "[FAIL] doc facts: $mdRel shows an image '$src', which does not exist"
             $failed++
         }
     }
 }
 
 # ---- documented paths must exist --------------------------------------------
-$docFiles = @('esyluban/README.md', 'esyluban/baselines/README.md', 'esyluban/examples/README.md')
+$docFiles = @('esyluban/README.md', 'esyluban/tests/baselines/README.md', 'esyluban/tests/projects/README.md')
 foreach ($rel in $docFiles) {
     $text = Read-Text $rel
-    if ($null -eq $text) { continue }
+    if ($null -eq $text) {
+        Write-Host "[FAIL] doc facts: $rel is gone, so the paths it documents cannot be checked"
+        $failed++
+        continue
+    }
     foreach ($m in [regex]::Matches($text, '`(esyluban/[A-Za-z0-9_./-]+\.(?:bat|ps1|py|md|txt|conf))`')) {
         $claimed = $m.Groups[1].Value
         if (-not (Test-Path -LiteralPath (Join-Path $repoRoot $claimed))) {
@@ -151,7 +165,7 @@ foreach ($rel in $docFiles) {
 # would send a reader down a wrong path, and each is cheap to keep honest.
 $srcCtx = ''
 foreach ($n in @('run_luban_context_menu_data.bat', 'run_luban_context_menu_code.bat')) {
-    $p = Join-Path $esy "scripts\contextmenu\$n"
+    $p = Join-Path $esy "package\Tools\Luban\contextmenu\$n"
     if (Test-Path -LiteralPath $p) { $srcCtx += [System.IO.File]::ReadAllText($p) }
 }
 
@@ -172,8 +186,11 @@ if ($srcCtx -match 'scanPath') {
 # The installer copies the thin forwarders, not the implementation scripts. The
 # manual described the pre-fix behaviour for a long time -- the very bug this
 # project fixed.
-$installer = Join-Path $esy 'scripts\contextmenu\install_luban_context_menu.bat'
-if (Test-Path -LiteralPath $installer) {
+$installer = Join-Path $esy 'package\Tools\Luban\contextmenu\install_luban_context_menu.bat'
+if (-not (Test-Path -LiteralPath $installer)) {
+    Write-Host "[FAIL] doc facts: $installer is gone, so the installer claims cannot be checked"
+    $failed++
+} else {
     $inst = [System.IO.File]::ReadAllText($installer)
     if ($inst -notmatch 'menu_entry_data\.bat') {
         Write-Host "[FAIL] doc facts: installer no longer deploys menu_entry_*.bat"
@@ -238,7 +255,7 @@ if ((Test-Path -LiteralPath $versionFile) -and $null -ne $changelog) {
 }
 
 # ---- targets that share a group must be explained ---------------------------
-# The dev example has an "editor" target bound to the same group as "client".
+# The main test project has an "editor" target bound to the same group as "client".
 # It looks like a typo -- and a reader asked whether it should be "e" -- but it
 # is deliberate: identical data, different topModule, so a Unity editor assembly
 # and a runtime assembly can each have their own config classes without the type
@@ -246,8 +263,11 @@ if ((Test-Path -LiteralPath $versionFile) -and $null -ne $changelog) {
 #
 # Anything that reads like a mistake but is not needs the reason written down, or
 # the next person "fixes" it. This asserts the explanation is still there.
-$devConf = Join-Path $esy 'examples\dev\Tools\Luban\luban.conf'
-if (Test-Path -LiteralPath $devConf) {
+$devConf = Join-Path $esy 'tests\projects\main\Tools\Luban\luban.conf'
+if (-not (Test-Path -LiteralPath $devConf)) {
+    Write-Host "[FAIL] doc facts: $devConf is gone, so the editor-target explanation cannot be checked"
+    $failed++
+} else {
     $conf = [System.IO.File]::ReadAllText($devConf)
     $clientGroups = [regex]::Match($conf, '"name"\s*:\s*"client".*?"groups"\s*:\s*\[([^\]]*)\]')
     $editorGroups = [regex]::Match($conf, '"name"\s*:\s*"editor".*?"groups"\s*:\s*\[([^\]]*)\]')
@@ -255,7 +275,7 @@ if (Test-Path -LiteralPath $devConf) {
         $clientGroups.Groups[1].Value -eq $editorGroups.Groups[1].Value) {
         $config = Read-Text 'esyluban/docs/configuration.md'
         if ($config -notmatch 'topModule' -or $config -notmatch 'editor\.cfg') {
-            Write-Host "[FAIL] doc facts: editor and client bind the same group in the dev conf,"
+            Write-Host "[FAIL] doc facts: editor and client bind the same group in the main test project,"
             Write-Host "         but configuration.md no longer explains why (the topModule trick)."
             Write-Host "         Without that, it reads as a typo and someone will 'fix' it."
             $failed++
@@ -349,7 +369,7 @@ if (-not (Test-Path -LiteralPath $zhPath) -or -not (Test-Path -LiteralPath $enPa
         $text = [System.IO.File]::ReadAllText($f.FullName)
         foreach ($m in [regex]::Matches($text, '"(?:[^"\\\r\n]|\\.)*"')) { $esyOnly.Add($m.Value) }
     }
-    foreach ($dir in @('templates', 'scripts\contextmenu')) {
+    foreach ($dir in @('package\Tools\Luban', 'package\Tools\Luban\contextmenu')) {
         foreach ($f in Get-ChildItem -LiteralPath (Join-Path $esy $dir) -Filter *.bat -File) {
             foreach ($line in [System.IO.File]::ReadAllLines($f.FullName)) {
                 if ($line -match '^\s*(rem\b|::)') { continue }

@@ -17,8 +17,8 @@
 #
 # -text 关闭规范化：入库什么字节，检出就是什么字节。这与跨平台无关，
 # 即使永远只在 Windows 上跑也必须如此 —— 基线的意义就是逐字节可复现。
-baselines/** -text
+tests/baselines/** -text
 
-# release 示例工程里【已提交的生成物】同样是基线：回归用 gen_all.bat 导到
-# 暂存区，再与这份提交内容比对（见 scripts/test/run_full_tests_example.bat）。
-examples/release/Projects/** -text
+# Unity 示例里【已提交的生成物】同样是基线：回归用 gen_all.bat 导到暂存区，
+# 再与这份提交内容比对（见 tests/run_regression.bat）。
+unity-example/Projects/** -text

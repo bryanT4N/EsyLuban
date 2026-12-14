@@ -23,7 +23,6 @@ if errorlevel 1 (
 )
 
 set SCRIPT_DIR=%~dp0
-set ROOT_DIR=%SCRIPT_DIR%..\..
 set SUITE=%~1
 
 set GLOBAL_DIR=%ProgramData%\EsyLuban
@@ -47,8 +46,6 @@ set SCRIPT_DATA=%GLOBAL_DIR%\menu_entry_data.bat
 set SCRIPT_CODE=%GLOBAL_DIR%\menu_entry_code.bat
 set SOURCE_DATA=%SCRIPT_DIR%menu_entry_data.bat
 set SOURCE_CODE=%SCRIPT_DIR%menu_entry_code.bat
-if not exist "%SOURCE_DATA%" set SOURCE_DATA=%ROOT_DIR%\scripts\contextmenu\menu_entry_data.bat
-if not exist "%SOURCE_CODE%" set SOURCE_CODE=%ROOT_DIR%\scripts\contextmenu\menu_entry_code.bat
 
 set RUN_CMD_DATA="\"%SCRIPT_DATA%\" \"%%1\""
 set RUN_CMD_CODE="\"%SCRIPT_CODE%\" \"%%1\""

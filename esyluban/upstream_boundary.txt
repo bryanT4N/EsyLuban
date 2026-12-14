@@ -1,6 +1,6 @@
 # EsyLuban 相对上游 Luban 的完整改动面
 #
-# 这份清单不是说明，是【断言】。scripts/test/check_upstream_boundary.ps1 会把它
+# 这份清单不是说明，是【断言】。tests/check_upstream_boundary.ps1 会把它
 # 与 git 的实际 diff 逐条比对，多一个少一个都失败，并已接入回归。
 #
 # 为什么需要它：「对上游只新增、不修改」是本 fork 的核心约束，也是陌生人判断

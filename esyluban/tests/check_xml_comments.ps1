@@ -1,4 +1,4 @@
-# Assert the XML comments in examples/dev/DataTables/Defines survive.
+# Assert the XML comments in tests/projects/main/DataTables/Defines survive.
 #
 # WHY THIS EXISTS
 # ---------------
@@ -11,7 +11,7 @@
 # Three of the ten were restored (the ones whose subject still lives in the XML).
 # The other seven were deliberately not restored -- their subject was a <table>
 # declaration, which EsyLuban moves into each sheet's B1. See
-# esyluban/examples/README.md for the per-comment reasoning.
+# esyluban/tests/projects/README.md for the per-comment reasoning.
 #
 # So this guard checks two directions:
 #   - the restored three are present  (a future round trip would eat them again)
@@ -24,11 +24,12 @@
 
 $ErrorActionPreference = 'Stop'
 
-# dev and release each carry their own copy of these seven files, and they are
+# main and unity-example each carry their own copy of these seven files, and they are
 # byte-identical by intent. Checking only one would let the other rot -- the same
 # trap the three gen.bat copies fell into.
-$roots = @('dev', 'release') | ForEach-Object {
-    [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\..\examples\$_\DataTables\Defines"))
+$esy = Split-Path -Parent $PSScriptRoot
+$roots = @('tests\projects\main', 'unity-example') | ForEach-Object {
+    [System.IO.Path]::GetFullPath((Join-Path $esy "$_\DataTables\Defines"))
 }
 
 # Substring -> file it must appear in. Substrings, not whole blocks, so that
@@ -77,9 +78,9 @@ foreach ($root in $roots) {
 }
 
 # Third: the upstream-derived defines must stay byte-identical between the two
-# projects. Named explicitly rather than globbed: dev also carries test-only
+# projects. Named explicitly rather than globbed: main also carries test-only
 # schema (matrix.xml, which declares grouped beans/enums for the group guard)
-# that release has no reason to ship, and a glob would either fail on those or
+# that unity-example has no reason to ship, and a glob would either fail on those or
 # quietly stop covering a file that got renamed.
 #
 # Get-FileHash is absent on the PowerShell builds this repo targets, hence the
@@ -92,20 +93,20 @@ try {
     foreach ($name in $shared) {
         $f = Get-Item (Join-Path $roots[0] $name) -ErrorAction SilentlyContinue
         if (-not $f) {
-            Write-Host "[FAIL] dev/${name}: missing -- it is one of the seven upstream defines"
+            Write-Host "[FAIL] main/${name}: missing -- it is one of the seven upstream defines"
             $failed++
             continue
         }
         $other = Join-Path $roots[1] $name
         if (-not (Test-Path $other)) {
-            Write-Host "[FAIL] release/${name}: missing, but dev has it"
+            Write-Host "[FAIL] unity-example/${name}: missing, but main has it"
             $failed++
             continue
         }
         $a = [BitConverter]::ToString($sha.ComputeHash([System.IO.File]::ReadAllBytes($f.FullName)))
         $b = [BitConverter]::ToString($sha.ComputeHash([System.IO.File]::ReadAllBytes($other)))
         if ($a -ne $b) {
-            Write-Host "[FAIL] ${name}: dev and release copies differ"
+            Write-Host "[FAIL] ${name}: main and unity-example copies differ"
             Write-Host "       The seven upstream defines are identical by intent --"
             Write-Host "       edit one, copy to the other."
             $failed++

@@ -155,7 +155,7 @@ luban.conf 加命令行参数
 ## 验证这些说法
 
 ```bat
-esyluban\scripts\test\run_full_tests_example.bat
+esyluban\tests\run_regression.bat
 ```
 
 回归测试报告运行了多少项检查，其中有产物的 SHA256 基线，也有守卫，包括上面「必须修改的上游文件」一表是否仍然属实。每一项在检查什么，见[参与开发](contributing.md)。
