@@ -24,7 +24,6 @@ set ESY_ROOT=%~dp0..\..
 set EXAMPLE_ROOT=%ESY_ROOT%\examples\dev
 set OUT=%EXAMPLE_ROOT%\TestOutputs
 set BASELINE_ROOT=%ESY_ROOT%\baselines
-set BASELINE_LOG=%BASELINE_ROOT%\baseline_log.md
 
 set WHICH=%~1
 if "%WHICH%"=="" set WHICH=all
@@ -91,7 +90,4 @@ if errorlevel 8 (
 
 echo [OK]   %SET_NAME% refreshed from %~2 ^(!FILE_COUNT! files^)
 set /a REFRESHED+=1
-powershell -NoProfile -Command ^
-  "$entry = '- ' + (Get-Date).ToString('s') + ' refresh ' + $env:SET_NAME + ' from ' + $env:SRC;" ^
-  "Add-Content -Encoding UTF8 -Path $env:BASELINE_LOG -Value $entry"
 goto :eof

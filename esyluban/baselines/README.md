@@ -24,7 +24,7 @@
 esyluban\scripts\test\refresh_baselines.bat [coverage | xml | code | l10n | all]
 ```
 
-不带参数等同于 `all`。刷新之前先运行一次回归，产物才齐全。刷新以 `examples/dev/TestOutputs/` 下对应的产物为源，用 `robocopy /MIR` 镜像同步（会删除源里已经没有的文件），并在 `baseline_log.md` 里追加一行记录。
+不带参数等同于 `all`。刷新之前先运行一次回归，产物才齐全。刷新以 `examples/dev/TestOutputs/` 下对应的产物为源，用 `robocopy /MIR` 镜像同步（会删除源里已经没有的文件）。
 
 刷新脚本有两道保护：
 
