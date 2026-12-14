@@ -60,6 +60,12 @@ __pycache__/
 !release/
 !**/release/
 
+# 上游给 NuGet 写的 **/packages/* 同样匹配任意层级。Windows 上的 git 不区分大小写
+# （core.ignorecase=true），这条规则因此也吞掉 Unity 工程的 Packages/。示例工程的
+# Packages/manifest.json 声明了 Luban 的 Unity 包，生成的代码要用其中的运行时代码，
+# 缺了这份文件，工程在 Unity 里编译不过。
+!**/Packages/*
+
 # 注意：examples/release 下 Unity 工程的生成物（Assets/GenCode、Assets/GenData）
 # 【刻意保留】进版本控制 —— 它们是"发布示例"的展示内容，用于说明生成结果的样子；
 # 且 Unity 要求 .meta 与资源一一对应，忽略后工程会报缺失。
