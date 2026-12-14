@@ -71,13 +71,13 @@ esyluban\scripts\test\refresh_baselines.bat [coverage | xml | code | l10n | all]
 | `check_tool_copies.ps1` | 三份 `gen.bat`、`check.bat` 的副本一致，发布给用户的是 `templates/` 里的那份 |
 | `check_doc_facts.ps1` | 文档里能被源码证否的说法：target 的数量、右键的实现方式、安装脚本的行为、带 `##type` 的表格例子都写了 `read_schema_from_file`、链接和图片存在、提到的报错码存在、报错速查里的中英文原文与消息一致、`VERSION` 与 CHANGELOG 一致 |
 | `check_xml_comments.ps1` | 示例里来自上游的几份 XML 恢复的注释还在，没有混进 `<table>` 声明，dev 与 release 两份逐字节一致 |
-| `check_gitignore_traps.ps1` | 自己的源文件没有被 `.gitignore` 悄悄忽略 |
+| `check_gitignore_traps.ps1` | `esyluban/` 里除构建产物以外的文件，没有一个被 `.gitignore` 悄悄忽略 |
 
 **可以改上游的文件**，但要先在 `upstream_boundary.txt` 里登记这个文件和绕不开的原因，否则回归失败。新增的文件也要登记，守卫看不到没有 `git add` 的文件，登记之前先暂存。
 
 ## 代码风格
 
-- C# 跟随上游的 `.editorconfig`，提交前可以运行 `scripts/format.bat`。
+- C# 跟随上游的 `.editorconfig`。提交前在仓库根目录运行 `dotnet format src/Luban.sln --severity error --include <改过的文件>`，只格式化自己改过的文件。整个解决方案一起格式化会改动上游的文件，回归里的边界检查随即报错。
 - `.bat` 和 `.ps1` 只用 ASCII，注释用英文。
 - `.md`、`.py` 和 C# 的注释用中文。
 - 注释写原因，尤其是没有采用另一种做法的原因。

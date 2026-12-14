@@ -52,7 +52,7 @@ M	src/Luban.DataLoader.Builtin/Excel/SheetLoadUtil.cs
 M	src/Luban.Schema.Builtin/DefaultSchemaCollector.cs
 M	src/Luban/Program.cs
 
-# ── 删除上游文件（D）：fork 不该继承上游的发布与赞助管线 ────────
+# ── 删除上游文件（D）：fork 用不上，留着会误导读者 ─────────────
 #
 # FUNDING.yml        会在本仓库页面渲染 Sponsor 按钮，指向上游作者的收款方式
 # sync_gitee.yml     push 到 main 时把代码推向上游的 gitee 镜像
@@ -61,10 +61,9 @@ D	.github/FUNDING.yml
 D	.github/workflows/sync_gitee.yml
 D	.travis.yml
 
-# 上游文档站资产：docs/images 下 119 张图、docs/sponsor 的两张收款码、以及
+# 上游文档站资产：docs/images 下的全部图片、docs/sponsor 的两张收款码、以及
 # Jekyll 主题配置。我们的文档一张都不用；收款码在 FUNDING.yml 删除后已无人
 # 引用，但仍会随仓库公开 —— 那是上游作者的收款方式，不该跟着这个 fork 分发。
-# 只保留 docs/images/logo.png，因为 docs/UPSTREAM_README.md 引用了它。
 D	docs/_config.yml
 D	docs/images/Client_Server.png
 D	docs/images/adv/def_01.png
@@ -167,6 +166,7 @@ D	docs/images/install/install_07.png
 D	docs/images/install/install_08.png
 D	docs/images/install/install_09.png
 D	docs/images/install/install_10.png
+D	docs/images/logo.png
 D	docs/images/logo.svg
 D	docs/images/luban_edit_tool.png
 D	docs/images/more.png
@@ -187,6 +187,22 @@ D	docs/images/zhifubao.jpg
 D	docs/sponsor/weixin.JPG
 D	docs/sponsor/zhifubao.JPG
 
+# 上游给 AI 编程工具用的 Luban Skill，教的是在 __tables__ 里集中登记表的写法，
+# 与 EsyLuban 每张表在 A1、B1 声明自己的写法冲突。配套的 Agent 与 MCP 工具也
+# 不在发布包里。
+D	ai/README.md
+D	ai/skills/luban-add-table/SKILL.md
+D	ai/skills/luban-excel-fill/SKILL.md
+D	ai/skills/luban-generate-debug/SKILL.md
+D	ai/skills/luban-runtime-load/SKILL.md
+D	ai/skills/luban-schema-design/SKILL.md
+D	ai/skills/luban-validator/SKILL.md
+
+# 上游的格式化脚本。脚本里的 cd ../src 相对当前目录，只在 scripts/ 里运行才对，
+# 文件夹又与 esyluban/scripts/ 同名。参与开发里直接写 dotnet format 的命令。
+D	scripts/format.bat
+D	scripts/format.sh
+
 # ── 新增文件（A）：靠 Priority=100 自注册覆盖内置实现，不动上游代码 ──
 #
 # 下面这些都是被这份守卫抓出来的 —— 加它们的那几次提交都忘了同步清单，且都是
@@ -197,9 +213,6 @@ D	docs/sponsor/zhifubao.JPG
 # 文件名。同名就意味着每次跟进上游都要手工合并一次 CI 配置。
 A	.github/workflows/esyluban.yml
 A	CHANGELOG.md
-# 上游 README 的原文。根 README 被完全重写成 EsyLuban 自己的门面后，把上游那份
-# 原样挪到这里保留 —— fork 的首屏不该由被 fork 者占据，但也不该把它抹掉。
-A	docs/UPSTREAM_README.md
 # issue 模板。fork 的 issue 最容易变成「这是 Luban 的问题还是你的问题」，
 # 所以第一个必填项就是「上游是否也复现」。
 A	.github/ISSUE_TEMPLATE/bug_report.yml

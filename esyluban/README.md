@@ -1,6 +1,6 @@
 # esyluban
 
-EsyLuban 自己的文件都在这个文件夹里。仓库根目录下的 `src/`、`docs/`、`scripts/` 和 `LICENSE` 来自上游 [Luban](https://github.com/focus-creative-games/luban)，EsyLuban 对上游文件的修改登记在 `esyluban/upstream_boundary.txt` 里。
+EsyLuban 自己的文件都在这个文件夹里。仓库根目录下的 `src/`、`tests/` 和 `LICENSE` 来自上游 [Luban](https://github.com/focus-creative-games/luban)，EsyLuban 对上游文件的修改登记在 `esyluban/upstream_boundary.txt` 里。
 
 使用 EsyLuban 不需要克隆这个仓库：在 [Releases](https://github.com/bryanT4N/EsyLuban/releases/latest) 下载发布包，按[接入项目](docs/setup.md)操作。所有文档见[文档索引](docs/README.md)。
 
