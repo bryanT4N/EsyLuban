@@ -47,6 +47,7 @@
 | `group 为保留属性，只能用于 table 或 var 定义`<br>`group is a reserved attribute and can only be used on table or var definitions` | `error.schema.group_reserved` | 把 `group` 写进了类型（`#group=`）。在 Excel 里要写成 `&group=xxx`，不加引号 |
 | `字段切割应该用 'sep'，而不是 'seq'`<br>`field splitting should use 'sep', not 'seq'` | `error.schema.seq_typo` | 拼写错误，是 `sep` 不是 `seq` |
 | `excel 标题头不再使用 '&' 作为分隔符`<br>`excel title no longer uses '&' as separator` | `error.excel.ampersand_separator` | 表头行的标签用 `&` 连接了。标签之间用 `#` 连接，比如 `##var#column` |
+| `schema 标识符包含 Unicode 格式字符`<br>`schema identifier contains Unicode format character` | `error.schema.identifier_format_character` | 名字里有看不见的字符，比如零宽空格，从网页或聊天软件复制文字时容易带进来。报错开头写着位置：`R2C3` 是第 2 行第 3 列，即 C2 单元格。`B1 full_name` 是 B1 里的 `full_name` 一项。把报错指出的名字整个删掉，重新输入一遍 |
 | `behaviour:x 类型:ITableImporter 不存在`<br>`behaviour:x type:ITableImporter not exists` | `error.behaviour.not_exists` | `tableImporter.name` 写了一个不存在的名字。有意义的取值只有缺省的 `default` 和 `none` |
 | `B1 缺少 full_name`<br>`B1 is missing full_name` | `esyluban.b1.missing_full_name` | B1 至少要写 `full_name="模块.表名"`，其他各项都可以省略 |
 | `B1 的 mode 写成了 'x'`<br>`B1 mode is 'x'` | `esyluban.b1.bad_mode` | `mode` 只能是 `map`、`list`、`one` |

@@ -8,8 +8,8 @@ projects/variants/         one project with esyluban.variants=en: map / singleto
                            per language instead, the English one in variant_en.
                            TargetMismatch/ is a second Tools/Luban on the same tables whose
                            right-click menu lists targets the tables do not fit.
-projects/negatives_hard/   the variant cases of the must-fail corpus, one data folder and
-                           one conf each (the other cases there are not touched).
+projects/negatives_hard/   the variant cases of the must-fail corpus, plus b1_invisible, one
+                           data folder and one conf each (the other cases there are not touched).
 
 Every string the regression looks for is ASCII and none contains another, so
 run_regression.bat can tell "the default row" from "the English row" with findstr.
@@ -179,6 +179,8 @@ def negatives():
     negative("duplicate_variant", [("t.xlsx", t, [[1, "a"]])], "en,ja,en")
     # without esyluban.variants a variant_ folder is an ordinary folder, so its copy collides with the default
     negative("forgot_variants", [("t.xlsx", t, [[1, "a"]]), ("variant_en/t.xlsx", t, [[1, "b"]])], None)
+    # not a variant case; generated because Excel does not show U+200B
+    negative("b1_invisible", [("t.xlsx", b1("hard.Tb\u200bT"), [[1, "a"]])], None)
 
     # only the English run fails validation; --strict has to fail the whole export
     root = PROJECTS / "negatives_hard"

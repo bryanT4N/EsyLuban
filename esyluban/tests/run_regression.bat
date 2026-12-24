@@ -195,7 +195,8 @@ rem Duplicate primary key is the single most common mistake a designer makes in
 rem Excel, so "Luban stops loudly" is worth holding in place with a test.
 rem
 rem same_name holds two B1 tables with one full_name, which EsyLuban reports
-rem with every place named (upstream names one).
+rem with every place named (upstream names one). b1_invisible has a zero-width
+rem space in full_name, as text pasted from a web page can.
 rem
 rem The rest guard variants: esyluban.variants plus variant_<name> folders.
 rem b1_variant and variants_key write variant= / variants= in B1, which the
@@ -219,6 +220,7 @@ set HARD_TOTAL=0
 call :ExpectFail dup_key             "error.data.duplicate_key"             "hard: duplicate primary key"
 call :ExpectFail mode_one            "error.data.singleton_count"           "hard: mode=one with 2 rows"
 call :ExpectFail same_name           "esyluban.b1.duplicate_full_name"      "hard: two B1 tables with one name"
+call :ExpectFail b1_invisible        "error.schema.identifier_format_character" "hard: invisible character in B1"
 call :ExpectFail b1_variant          "esyluban.b1.variant_key"              "hard: variant= in B1"
 call :ExpectFail variants_key        "esyluban.b1.variant_key"              "hard: variants= in B1"
 call :ExpectFail variant_dup         "error.data.patch_override_multiple"   "hard: one key twice in a variant"

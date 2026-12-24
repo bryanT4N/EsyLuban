@@ -234,5 +234,6 @@ A	src/Luban.Schema.Builtin/SelfContainedTableImporter.cs
 A	src/Luban.Tests/A1MarkerTests.cs
 A	src/Luban.Tests/B1ParserTests.cs
 A	src/Luban.Tests/EsyMessagesTests.cs
+A	src/Luban.Tests/HeaderErrorLocationTests.cs
 A	src/Luban.Tests/SheetPathTests.cs
 A	src/Luban.Tests/VariantFolderTests.cs

@@ -2,6 +2,7 @@
 // Licensed under MIT License
 
 using Luban.Diagnostics;
+using Luban.Schema;
 using Luban.Utils;
 using Xunit;
 
@@ -149,6 +150,32 @@ public class B1ParserTests
 
         var exception = Assert.Throws<EsyLubanException>(() => B1Parser.Parse(b1));
         Assert.Equal("esyluban.b1.unmatched_quote", exception.MessageKey);
+    }
+
+    [Theory]
+    [InlineData("full_name=\"Tb\u200BItem\"", "full_name")]
+    [InlineData("full_name=\"TbItem\" & value_type=\"It\u200Dem\"", "value_type")]
+    [InlineData("full_name=\"TbItem\" & index=\"\uFEFFid\"", "index")]
+    [InlineData("full_name=\"TbItem\" & output=\"tb\u200Citem\"", "output")]
+    [InlineData("full_name=\"TbItem\" & mode=\"one\u200B\"", "mode")]
+    // 项名写错的项会被忽略，mode 就悄悄变回缺省的 map
+    [InlineData("full_name=\"TbItem\" & \u200Bmode=\"one\"", "\u200Bmode")]
+    public void Test_Parse_FormatCharacterInName(string b1, string key)
+    {
+        var exception = Assert.Throws<LubanException>(() => B1Parser.Parse(b1, SchemaSource.Create("item.xlsx", "Sheet1")));
+        Assert.Equal("error.schema.identifier_format_character", exception.MessageKey);
+        Assert.Equal($"Sheet1@item.xlsx B1 {key}", exception.Args[0]);
+    }
+
+    [Theory]
+    [InlineData("comment", "一家人👨\u200D👩\u200D👧")]
+    [InlineData("tags", "icon=👨\u200D👩\u200D👧")]
+    [InlineData("input", "Sheet1@道具\u200B.xlsx")]
+    public void Test_Parse_FormatCharacterInFreeText(string key, string value)
+    {
+        var result = B1Parser.Parse($"full_name=\"TbItem\" & {key}=\"{value}\"");
+
+        Assert.Equal(value, result[key]);
     }
 
     [Fact]

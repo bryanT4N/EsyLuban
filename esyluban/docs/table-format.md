@@ -22,6 +22,7 @@ full_name="item.TbItem" & mode="list" & comment="道具表"
 - 值用英文双引号括起来。
 - A1 是 `##export`、B1 空着时，这张 sheet 不导出，日志里有一条 `[empty B1]` 告警。
 - 写错格式时导出中止，报错码以 `esyluban.b1.` 开头，见[报错速查](troubleshooting.md#报了具体的错)。
+- 键和值里有看不见的字符（比如零宽空格）时导出中止，报 `error.schema.identifier_format_character`。`comment`、`tags`、`input` 的值不检查。
 
 | 键 | 缺省 | 含义 |
 |---|---|---|
@@ -108,6 +109,7 @@ A 列以 `##` 开头的行是表头行。第一个不以 `##` 开头的行起是
 - `format` 只有四个取值，写别的报 `Unsupported data parser type`。`stream` 是缺省的分隔符写法。四种写法的样子见[填写数据](filling-data.md#四种写法)。
 - `sep` 写在字段名上与写在类型里不同：写在字段名上时整个单元格一次分开，写在类型里时逐层分开。推荐写在类型里，规则见[填写数据](filling-data.md#分隔符写法)。
 - 字段名以 `#` 开头的列不导出，用来停用一列。字段名空着的列也不导出。
+- 字段名里有看不见的字符（比如零宽空格）时导出中止，报 `error.schema.identifier_format_character`，并指出是哪个单元格。
 - 第一个字段自动不能空着。
 
 ## 类型行

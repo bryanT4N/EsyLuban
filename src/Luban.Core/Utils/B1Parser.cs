@@ -13,13 +13,16 @@ namespace Luban.Utils;
 /// </summary>
 public static class B1Parser
 {
+    // comment 和 tags 是自由文本，emoji 会用到格式字符。input 要与磁盘上的文件名一致。
+    private static readonly HashSet<string> s_keysAllowingFormatCharacters = new() { "comment", "tags", "input" };
+
     /// <summary>
     /// 解析 B1 元数据字符串
     /// </summary>
     /// <param name="b1Content">B1 单元格内容</param>
     /// <param name="source">B1 所在的 sheet，写进报错，指出是哪个文件的哪张 sheet</param>
     /// <returns>字段名到值的映射</returns>
-    /// <exception cref="EsyLubanException">格式错误时抛出异常</exception>
+    /// <exception cref="LubanException">格式错误，或者名字里有看不见的格式字符时抛出异常</exception>
     public static Dictionary<string, string> Parse(string b1Content, SchemaSource source = null)
     {
         if (string.IsNullOrWhiteSpace(b1Content))
@@ -54,6 +57,14 @@ public static class B1Parser
 
             // 去除值两端的引号并处理转义
             value = UnescapeValue(value);
+
+            // 拒绝看不见的格式字符
+            string location = $"{source?.Display} B1 {key}";
+            StringUtil.ValidateSchemaIdentifier(key, location);
+            if (!s_keysAllowingFormatCharacters.Contains(key))
+            {
+                StringUtil.ValidateSchemaIdentifier(value, location);
+            }
 
             result[key] = value;
         }
