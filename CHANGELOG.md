@@ -6,6 +6,10 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 ## [未发布]
 
+## [0.5.3+luban5.2.0] - 2026-12-24
+
+写表和导出的方式与 0.5.2 相同。
+
 ### 修复
 
 - 在已经打开的命令行窗口里运行 `gen.bat` 或 `Luban.exe` 之后，同一个窗口里后面的程序在中文 Windows 上可能显示乱码，鼠标也不能再选中文字。Luban 启动时把窗口的输出改成 UTF-8、关闭快速编辑，现在退出时改回原来的设置。
@@ -201,7 +205,8 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 首个公开版本之前的开发历史不列在这里，`git log` 里每条提交都写了什么坏了、为什么。
 
-[未发布]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.2%2Bluban5.2.0...HEAD
+[未发布]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.3%2Bluban5.2.0...HEAD
+[0.5.3+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.2%2Bluban5.2.0...v0.5.3%2Bluban5.2.0
 [0.5.2+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.1%2Bluban5.2.0...v0.5.2%2Bluban5.2.0
 [0.5.1+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.0%2Bluban5.2.0...v0.5.1%2Bluban5.2.0
 [0.5.0+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.4.2%2Bluban5.1.0...v0.5.0%2Bluban5.2.0
