@@ -49,8 +49,11 @@ if exist "%OUT_DIR%" (
   exit /b 1
 )
 
+rem ContinuousIntegrationBuild replaces the source path with /_/ in the assemblies.
+rem Without it every DLL in the package carries the path of the machine that built it,
+rem user name included.
 echo [BUILD] Luban ^(%FLAVOUR%^)  --^>  %OUT_DIR%
-dotnet publish "%PROJ%" -c Release %PUB_ARGS% -o "%OUT_DIR%" --nologo
+dotnet publish "%PROJ%" -c Release %PUB_ARGS% -p:ContinuousIntegrationBuild=true -o "%OUT_DIR%" --nologo
 if errorlevel 1 (
   echo [ERROR] Build failed.
   exit /b 1
