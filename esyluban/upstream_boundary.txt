@@ -27,7 +27,7 @@ BASE	34289b18d12bdc49a8f036334deeee19a593b2c5
 # Program.cs         新增 --listTables（右键局部导表要先知道选中范围有哪些表）、
 #                    「表 target 前缀的 xargs 键」告警，以及按 esyluban.variants
 #                    在默认版之后每个变体各跑一遍导出。命令行选项和整次运行的流程
-#                    都无处注册。
+#                    都无处注册。另在启动时记下控制台的状态，退出时改回。
 # CustomBehaviourManager.cs
 #                    加一个 HasBehaviour<C>() 纯查询方法，供上面那条告警判断
 #                    某名字是不是已注册的 dataTarget/codeTarget。
@@ -224,6 +224,8 @@ A	src/Luban.Core/Diagnostics/EsyMessages.cs
 A	src/Luban.Core/VariantFolders.cs
 A	src/Luban.Core/OutputSaver/SafeLocalFileSaver.cs
 A	src/Luban.Core/Utils/B1Parser.cs
+# 退出时把控制台窗口的代码页与输入模式改回原来的值。
+A	src/Luban/Utils/ConsoleState.cs
 A	src/Luban.Schema.Builtin/SelfContainedSchemaCollector.cs
 A	src/Luban.Schema.Builtin/SelfContainedTableImporter.cs
 # src/Luban.Tests/ 从 v5.1.0 起是上游自己的测试工程（集成测试 + golden），

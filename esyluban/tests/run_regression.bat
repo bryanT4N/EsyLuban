@@ -173,7 +173,7 @@ rem assertions in the file -- a few failure-only paths (an export returning
 rem non-zero, the negatives corpus missing) contribute nothing when everything
 rem passes, which is the state this number is pinned to. Add or remove a check
 rem and this number must move with it; the run reports INCONCLUSIVE until it does.
-set EXPECTED_CHECKS=24
+set EXPECTED_CHECKS=25
 set DEADX_LOG=%EXAMPLE_ROOT%\TestOutputs\dead_xargs.log
 set DEADX_OUT=%EXAMPLE_ROOT%\TestOutputs\dead_xargs_out
 
@@ -731,6 +731,11 @@ rem by one file. The three copies of gen.bat were held together by nothing at al
 rem after the sync script was deleted, and the copy that ships to users is the
 rem one no test runs.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_upstream_boundary.ps1"
+if errorlevel 1 set /a FAILED+=1
+set /a CHECKS+=1
+rem Luban changes the code page and the input mode of the whole console window.
+rem No export can show whether it changes them back, so look at the window itself.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_console_restored.ps1"
 if errorlevel 1 set /a FAILED+=1
 set /a CHECKS+=1
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_tool_copies.ps1"

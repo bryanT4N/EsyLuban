@@ -21,8 +21,8 @@
 using CommandLine;
 using Luban.CodeTarget;
 using Luban.CustomBehaviour;
-using Luban.DataTarget;
 using Luban.DataLoader;
+using Luban.DataTarget;
 using Luban.Diagnostics;
 using Luban.Pipeline;
 using Luban.Schema;
@@ -301,35 +301,35 @@ internal static class Program
     }
 
     private static void PrettyPrintException(Exception e)
+    {
+        if (TryExtractDataCreateException(e, out var dce))
         {
-            if (TryExtractDataCreateException(e, out var dce))
-            {
-                s_logger.Error("=======================================================================");
-                s_logger.Error(MessageCatalog.Format("error.data.parse_failed"));
-                s_logger.Error(MessageCatalog.Format("error.data.parse_file", dce.OriginDataLocation));
-                s_logger.Error(MessageCatalog.Format("error.data.parse_location", dce.DataLocationInFile));
-                s_logger.Error(MessageCatalog.Format("error.data.parse_err", dce.OriginErrorMsg));
-                s_logger.Error(MessageCatalog.Format("error.data.parse_field", dce.VariableFullPathStr));
-                s_logger.Error("=======================================================================");
-                return;
-            }
-            do
-            {
-                s_logger.Error("===> {}", e.Message);
-                if (e is LubanException { SchemaOrigin: not null } le)
-                {
-                    if (!string.IsNullOrEmpty(le.SchemaOrigin.File))
-                    {
-                        s_logger.Error("  file: {}", le.SchemaOrigin.File);
-                    }
-                    if (!string.IsNullOrEmpty(le.SchemaOrigin.Sheet))
-                    {
-                        s_logger.Error("  sheet: {}", le.SchemaOrigin.Sheet);
-                    }
-                }
-                e = e.InnerException;
-            } while (e != null);
+            s_logger.Error("=======================================================================");
+            s_logger.Error(MessageCatalog.Format("error.data.parse_failed"));
+            s_logger.Error(MessageCatalog.Format("error.data.parse_file", dce.OriginDataLocation));
+            s_logger.Error(MessageCatalog.Format("error.data.parse_location", dce.DataLocationInFile));
+            s_logger.Error(MessageCatalog.Format("error.data.parse_err", dce.OriginErrorMsg));
+            s_logger.Error(MessageCatalog.Format("error.data.parse_field", dce.VariableFullPathStr));
+            s_logger.Error("=======================================================================");
+            return;
         }
+        do
+        {
+            s_logger.Error("===> {}", e.Message);
+            if (e is LubanException { SchemaOrigin: not null } le)
+            {
+                if (!string.IsNullOrEmpty(le.SchemaOrigin.File))
+                {
+                    s_logger.Error("  file: {}", le.SchemaOrigin.File);
+                }
+                if (!string.IsNullOrEmpty(le.SchemaOrigin.Sheet))
+                {
+                    s_logger.Error("  sheet: {}", le.SchemaOrigin.Sheet);
+                }
+            }
+            e = e.InnerException;
+        } while (e != null);
+    }
 
     private static bool TryExtractDataCreateException(Exception e, out DataCreateException extract)
     {
@@ -552,6 +552,8 @@ internal static class Program
 
     private static void SetupApp(CommandOptions opts)
     {
+        // [EsyLuban] 下面两行改的是整个控制台窗口，退出时改回，见 ConsoleState。
+        var console = ConsoleState.Capture();
         ConsoleUtil.EnableQuickEditMode(false);
         Console.OutputEncoding = Encoding.UTF8;
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
@@ -562,6 +564,7 @@ internal static class Program
 
         NLog.LogManager.Setup().LoadConfigurationFromFile(opts.LogConfig);
         s_logger = LogManager.GetCurrentClassLogger();
+        console.RestoreOnExit();
 
         // [EsyLuban] --listTables 的 stdout 是给调用方逐行读取的表名清单，
         // 因此 banner 与 INFO 日志不能混进去。但**只能改流向，不能丢弃**：
