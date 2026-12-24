@@ -6,6 +6,8 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 ## [未发布]
 
+## [0.5.4+luban5.2.0] - 2026-12-24
+
 跟进上游 Luban 5.2.0 之后的两个提交。名字里有看不见的字符时，导出中止并指出位置。
 
 ### 升级须知
@@ -216,7 +218,8 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 首个公开版本之前的开发历史不列在这里，`git log` 里每条提交都写了什么坏了、为什么。
 
-[未发布]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.3%2Bluban5.2.0...HEAD
+[未发布]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.4%2Bluban5.2.0...HEAD
+[0.5.4+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.3%2Bluban5.2.0...v0.5.4%2Bluban5.2.0
 [0.5.3+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.2%2Bluban5.2.0...v0.5.3%2Bluban5.2.0
 [0.5.2+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.1%2Bluban5.2.0...v0.5.2%2Bluban5.2.0
 [0.5.1+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.0%2Bluban5.2.0...v0.5.1%2Bluban5.2.0
