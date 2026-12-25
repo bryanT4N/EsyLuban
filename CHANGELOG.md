@@ -6,6 +6,10 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 ## [未发布]
 
+## [0.5.5+luban5.2.0] - 2026-12-24
+
+A1 和定义表的名字里有看不见的字符时，导出中止并指出位置。
+
 ### 升级须知
 
 - A1 看上去是 `##export`、实际带有看不见的字符的 sheet，以及名字里带有这类字符的枚举、枚举项、结构、字段和 `__tables__.xlsx` 里的表，升级后导出会中止。按报错指出的位置，把内容整个删掉，重新输入一遍。其他项目不用改。
@@ -227,7 +231,8 @@ EsyLuban 每个版本的改动，新版本在前。格式参照 [Keep a Changelo
 
 首个公开版本之前的开发历史不列在这里，`git log` 里每条提交都写了什么坏了、为什么。
 
-[未发布]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.4%2Bluban5.2.0...HEAD
+[未发布]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.5%2Bluban5.2.0...HEAD
+[0.5.5+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.4%2Bluban5.2.0...v0.5.5%2Bluban5.2.0
 [0.5.4+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.3%2Bluban5.2.0...v0.5.4%2Bluban5.2.0
 [0.5.3+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.2%2Bluban5.2.0...v0.5.3%2Bluban5.2.0
 [0.5.2+luban5.2.0]: https://github.com/bryanT4N/EsyLuban/compare/v0.5.1%2Bluban5.2.0...v0.5.2%2Bluban5.2.0
