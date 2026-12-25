@@ -8,8 +8,9 @@ projects/variants/         one project with esyluban.variants=en: map / singleto
                            per language instead, the English one in variant_en.
                            TargetMismatch/ is a second Tools/Luban on the same tables whose
                            right-click menu lists targets the tables do not fit.
-projects/negatives_hard/   the variant cases of the must-fail corpus, plus b1_invisible, one
-                           data folder and one conf each (the other cases there are not touched).
+projects/negatives_hard/   the variant cases of the must-fail corpus, plus the _invisible ones,
+                           one data folder and one conf each (the other cases there are not
+                           touched).
 
 Every string the regression looks for is ASCII and none contains another, so
 run_regression.bat can tell "the default row" from "the English row" with findstr.
@@ -39,17 +40,33 @@ def cells(wb):
             for ws in wb.worksheets]
 
 
-def book(path, b1, header, types, rows, sheet="Sheet1"):
+def book(path, b1, header, types, rows, sheet="Sheet1", a1="##export"):
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = sheet
-    ws["A1"] = "##export"
+    ws["A1"] = a1
     if b1:
         ws["B1"] = b1
     ws.append(["##var"] + header)
     ws.append(["##type"] + types)
     for row in rows:
         ws.append([None] + row)
+    save(wb, path)
+
+
+def inline_enum(path, name, item):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "__enums__"
+    ws.append(["##export"])
+    ws.append(["##var", "full_name", "flags", "unique", "group", "comment", "tags", "*items"])
+    ws.append(["##var", None, None, None, None, None, None, "name", "alias", "value", "comment", "tags"])
+    ws.append([None, name, False, True, None, None, None, item, None, 1])
+    ws.merge_cells("H2:L2")
+    save(wb, path)
+
+
+def save(wb, path):
     GENERATED.add(path.resolve())
     if path.exists() and cells(openpyxl.load_workbook(path)) == cells(wb):
         return
@@ -158,11 +175,11 @@ def target_mismatch():
          extra_targets=[{"name": "server", "manager": "Tables", "groups": ["s"], "topModule": "cfg"}])
 
 
-def negative(name, files, variants="en"):
+def negative(name, files, variants="en", a1="##export"):
     root = PROJECTS / "negatives_hard"
     OWNED_DIRS.append(root / "DataTables" / name)
     for relative, meta, rows in files:
-        book(root / "DataTables" / name / relative, meta, ["id", "name"], ["int", "string"], rows)
+        book(root / "DataTables" / name / relative, meta, ["id", "name"], ["int", "string"], rows, a1=a1)
     xargs = [f"outputDataDir=../../TestOutputs/{name}"]
     if variants:
         xargs.append(f"esyluban.variants={variants}")
@@ -179,8 +196,11 @@ def negatives():
     negative("duplicate_variant", [("t.xlsx", t, [[1, "a"]])], "en,ja,en")
     # without esyluban.variants a variant_ folder is an ordinary folder, so its copy collides with the default
     negative("forgot_variants", [("t.xlsx", t, [[1, "a"]]), ("variant_en/t.xlsx", t, [[1, "b"]])], None)
-    # not a variant case; generated because Excel does not show U+200B
+    # not variant cases; generated because Excel does not show U+200B
     negative("b1_invisible", [("t.xlsx", b1("hard.Tb\u200bT"), [[1, "a"]])], None)
+    negative("a1_invisible", [("t.xlsx", t, [[1, "a"]])], None, a1="\u200b##export")
+    negative("enum_invisible", [], None)
+    inline_enum(PROJECTS / "negatives_hard/DataTables/enum_invisible/t.xlsx", "hard.EKind", "A\u200bB")
 
     # only the English run fails validation; --strict has to fail the whole export
     root = PROJECTS / "negatives_hard"

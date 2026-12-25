@@ -233,6 +233,7 @@ A	src/Luban.Schema.Builtin/SelfContainedTableImporter.cs
 # 我们只往里放自己的测试文件，工程文件沿用上游的，不再各自维护一份。
 A	src/Luban.Tests/A1MarkerTests.cs
 A	src/Luban.Tests/B1ParserTests.cs
+A	src/Luban.Tests/DefinitionNameTests.cs
 A	src/Luban.Tests/EsyMessagesTests.cs
 A	src/Luban.Tests/HeaderErrorLocationTests.cs
 A	src/Luban.Tests/SheetPathTests.cs

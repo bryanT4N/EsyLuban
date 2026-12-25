@@ -1,6 +1,8 @@
 // Copyright 2026 EsyLuban
 // Licensed under MIT License
 
+using System.Globalization;
+using System.Text;
 using ExcelDataReader;
 using Luban.Defs;
 using Luban.Diagnostics;
@@ -266,12 +268,17 @@ public class SelfContainedTableImporter : ITableImporter
     /// 以 # 开头、带着 export，却不是这几种写法的，几乎不可能是有意为之，算写错并告警：
     /// ##exportt、## export、少一个 # 的 #export、##export=1。##var 这类正常的非自包含表
     /// 不带 export，仍静默跳过。
+    ///
+    /// 归类时忽略零宽空格这类看不见的字符。看上去是 ##export、原文却带着这类字符的，报错中止：
+    /// 读数据时按原文认 A1，放行的话，纵表会报一条与 A1 无关的错。
     /// </summary>
-    public static A1Marker ClassifyA1(string a1)
+    public static A1Marker ClassifyA1(string a1, SchemaSource source)
     {
-        string lower = a1.Trim().ToLowerInvariant();
+        string visible = string.Concat(a1.EnumerateRunes().Where(rune => Rune.GetUnicodeCategory(rune) != UnicodeCategory.Format));
+        string lower = visible.Trim().ToLowerInvariant();
         if (lower == "##export" || lower == "##export=true")
         {
+            StringUtil.ValidateSchemaIdentifier(a1, $"{source.Display} A1");
             return A1Marker.Export;
         }
         if (lower == "##export=false")
@@ -310,7 +317,7 @@ public class SelfContainedTableImporter : ITableImporter
                 string a1 = reader.GetValue(0)?.ToString()?.Trim() ?? "";
                 string b1 = reader.FieldCount > 1 ? reader.GetValue(1)?.ToString()?.Trim() ?? "" : "";
 
-                var marker = ClassifyA1(a1);
+                var marker = ClassifyA1(a1, SchemaSource.Create(file, sheetName));
                 if (marker == A1Marker.Bad)
                 {
                     s_logger.Warn(EsyMessages.BadExportMarker.Format(sheetName, file, a1));

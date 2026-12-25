@@ -35,8 +35,8 @@ esyluban\tests\run_regression.bat    :: 全量回归，约 1 分钟
 ### 回归检查什么
 
 - **基线比对。** 导出的产物与基线逐个文件比较 SHA256。`core/` 是上游在改写之前的示例表上导出的产物，证明换了表的写法、结果一字未变，不能重新生成。每套基线的用途见 `esyluban/tests/baselines/README.md`。
-- **负例。** 示例表里有故意写错的记录。校验器失效时产物的字节不变，基线发现不了，所以按来源分类计数，哪一类校验器不工作一眼可见。会让导出中止的错误单独放在 `esyluban/tests/projects/negatives_hard/`，断言的方向相反：必须失败，而且必须因为那一条错误失败。这里覆盖重复的主键、`mode="one"` 填了几行、两张表的 B1 同名、B1 里有看不见的字符，以及变体的各种写错。
-- **使用者的入口。** 回归通过 `gen.bat` 和右键菜单导出，不直接运行 `Luban.exe`，这样 `gen.bat` 自己的问题也能被发现。右键菜单列出所选表的那一步另有一套小语料 `esyluban/tests/projects/listing_scope/`。变体有一套语料 `esyluban/tests/projects/variants/`，覆盖各种表的叠加、文字字段引用文本表、每种语言一张文本表、代码只生成一次、两次导出之间各版本各自清理，并走一遍真实的右键脚本，包括 target 的分组不含所选的表时窗口里的提示。这两套语料、变体的负例和 `b1_invisible` 由 `tests/generators/create_variant_cases.py` 生成，改语料先改脚本。发布包里的示例工程（`package/`）按包的布局搭好导出一遍，示例表由 `scripts/create_template_tables.py` 生成。
+- **负例。** 示例表里有故意写错的记录。校验器失效时产物的字节不变，基线发现不了，所以按来源分类计数，哪一类校验器不工作一眼可见。会让导出中止的错误单独放在 `esyluban/tests/projects/negatives_hard/`，断言的方向相反：必须失败，而且必须因为那一条错误失败。这里覆盖重复的主键、`mode="one"` 填了几行、两张表的 B1 同名、看不见的字符（在 A1、B1 或枚举项的名字里），以及变体的各种写错。
+- **使用者的入口。** 回归通过 `gen.bat` 和右键菜单导出，不直接运行 `Luban.exe`，这样 `gen.bat` 自己的问题也能被发现。右键菜单列出所选表的那一步另有一套小语料 `esyluban/tests/projects/listing_scope/`。变体有一套语料 `esyluban/tests/projects/variants/`，覆盖各种表的叠加、文字字段引用文本表、每种语言一张文本表、代码只生成一次、两次导出之间各版本各自清理，并走一遍真实的右键脚本，包括 target 的分组不含所选的表时窗口里的提示。这两套语料、变体的负例和名字以 `_invisible` 结尾的负例由 `tests/generators/create_variant_cases.py` 生成，改语料先改脚本。发布包里的示例工程（`package/`）按包的布局搭好导出一遍，示例表由 `scripts/create_template_tables.py` 生成。
 - **守卫。** 见下面[守卫](#守卫)。
 
 ### 新增一条断言

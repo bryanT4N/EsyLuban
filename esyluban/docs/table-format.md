@@ -9,6 +9,7 @@
 | `##export` 或 `##export=true` | 这张 sheet 是一张表，导出。不分大小写 |
 | `##export=false` | 不导出 |
 | 以 `#` 开头、含有 `export` 的其他写法，比如 `## export`、`#export`、`##exportt`、`##export=1` | 不导出，日志里有一条 `[bad A1]` 告警 |
+| 看上去是 `##export` 或 `##export=true`，但带有看不见的字符，比如零宽空格 | 导出中止，报 `error.schema.identifier_format_character` |
 | 其他内容，或者空着 | 不是表，不导出，也不告警 |
 
 ## B1 单元格
@@ -334,6 +335,8 @@ A 列是字段名，B 列是类型，C 列是说明，D 列起每一列是一条
 数据表的文件里，名为 `__beans__` 或 `__enums__` 的 sheet 定义只在这个文件里使用的结构和枚举。同一个文件里的几张表可以共用，别的文件用不到。几个文件共用的结构和枚举由程序员统一定义，格式与这里相同，见[常见配置](recipes.md#多张表共用的结构与枚举)。
 
 两种 sheet 的 A1 都写 `##export`，B1 空着。第 2 行是主列，第 3 行是子列，第 4 行起是数据。主列和子列都要齐全，值可以空着。少一列时导出中止，报 `error.excel.missing_column`，指出缺的列。
+
+结构、字段、枚举、枚举项的名字和 `parent` 里有看不见的字符（比如零宽空格）时导出中止，报 `error.schema.identifier_format_character`。
 
 `__enums__` 先于 `__beans__` 读取，所以结构的字段可以用同一个文件里的枚举。
 

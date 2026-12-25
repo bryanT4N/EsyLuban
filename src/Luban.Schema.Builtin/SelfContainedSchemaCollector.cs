@@ -38,6 +38,38 @@ public class SelfContainedSchemaCollector : DefaultSchemaCollector
     {
         base.Load(config);
         LoadInlineDefinitions();
+        ValidateDefinitionNames();
+    }
+
+    /// <summary>
+    /// 名字里有零宽空格这类看不见的字符时报错中止。上游只查 XML 和数据表的表头，不查从 Excel
+    /// 读来的 __enums__、__beans__、__tables__，这类字符会跟着名字写进产物。
+    /// </summary>
+    private void ValidateDefinitionNames()
+    {
+        var definitions = CreateRawAssembly();
+        foreach (var table in definitions.Tables)
+        {
+            ValidateNames(table.Source, TypeUtil.MakeFullName(table.Namespace, table.Name), table.ValueType, table.Index, table.OutputFile);
+        }
+        foreach (var rawEnum in definitions.Enums)
+        {
+            ValidateNames(rawEnum.Source, rawEnum.FullName);
+            ValidateNames(rawEnum.Source, rawEnum.Items.Select(item => $"{rawEnum.FullName}.{item.Name}").ToArray());
+        }
+        foreach (var bean in definitions.Beans)
+        {
+            ValidateNames(bean.Source, bean.FullName, bean.Parent);
+            ValidateNames(bean.Source, bean.Fields.Select(field => $"{bean.FullName}.{field.Name}").ToArray());
+        }
+
+        static void ValidateNames(SchemaSource source, params string[] names)
+        {
+            foreach (string name in names)
+            {
+                StringUtil.ValidateSchemaIdentifier(name, $"{source?.Display} {name}");
+            }
+        }
     }
 
     /// <summary>
